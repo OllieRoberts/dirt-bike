@@ -43,7 +43,7 @@
 <details id="previousLayout" hidden><summary>Previous layout times</summary><div id="previousScores"></div></details>
 </section>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Aim for both wheels together, or touch the front wheel down first to sweep into a descent for a boost. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Aim for both wheels together, or touch the front wheel down first to sweep into a descent for a boost. Counter-lean to stop the spin after a rough bounce. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
 </div>
 </main>
 <footer class="bottom">Top times and best-run ghosts are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
@@ -141,9 +141,9 @@ const suspension = {
     absorption: .21, landingAngle: .62, shortLandingAngle: .86, impactTravel: .04, restartOnCrash: true
   }
 };
-const boostLimit = 40;
+const speedLimit = 50;
 const enginePower = 30;
-const gearSpeeds = [8, 15, 22, 29, 40];
+const gearSpeeds = [8, 15, 22, 29, speedLimit];
 const scoreLimit = 10;
 const startX = 9;
 const courseFinish = course => (course.height.length - 1) * (course.spacing ?? 20) - 9;
@@ -251,7 +251,7 @@ function ground(x) {
 }
 function slope(x) { return Math.atan2(ground(x + 1.25) - ground(x - 1.25), 2.5); }
 function makeBike(x) {
-  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, landingSpin: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
+  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, landingSpin: 0, recoveringBounce: false, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
 }
 function clearInputs() {
   keys.clear();
@@ -435,8 +435,9 @@ function announce(message) {
   noticeUntil = elapsed + 2;
   say(message);
 }
-function startFlight() {
+function startFlight(recoveringBounce = false) {
   bike.grounded = false;
+  bike.recoveringBounce = recoveringBounce;
   bike.takeoffAngle = bike.angle;
   bike.airtime = bike.rotation = 0;
   bike.jumpCallout = false;
@@ -453,9 +454,9 @@ function turnInAir(lean, dt) {
   const approach = bike.vy < 0 ? clamp(1 - timeToGround / .72, 0, 1) : 0;
   const landingPitch = slope(bike.x + bike.vx * clamp(timeToGround, 0, .30));
   const target = mix(flightPitch, landingPitch, approach);
-  const assist = angleDiff(target, bike.angle) * mix(9.2, 18, approach) * (1 - strongLean);
+  const assist = bike.recoveringBounce ? 0 : angleDiff(target, bike.angle) * mix(9.2, 18, approach) * (1 - strongLean);
   const torque = lean * (8 + 28 * strongLean);
-  const damping = mix(5.2, 2.5, strongLean);
+  const damping = bike.recoveringBounce ? mix(.68, 1.4, strongLean) : mix(5.2, 2.5, strongLean);
   bike.spin = clamp(bike.spin + (torque + assist - bike.spin * damping) * dt, -10.8, 10.8);
   bike.angle += bike.spin * dt;
   bike.rotation = bike.angle - bike.takeoffAngle;
@@ -494,7 +495,7 @@ function land(pitch, groundSpeed, contact = 0) {
     : 0;
   const loss = Math.min(3, impact * spring.absorption * (1 - clean * .65));
   const previousSpeed = bike.vx;
-  bike.vx = clamp(previousSpeed + gain - loss, 0, boostLimit);
+  bike.vx = clamp(previousSpeed + gain - loss, 0, speedLimit);
   const speedGain = bike.vx - previousSpeed;
   const turns = Math.round((bike.rotation - angleDiff(pitch, bike.takeoffAngle)) / twoPi);
   if (turns && mismatch < .75) {
@@ -531,8 +532,11 @@ function ride(dt) {
   elapsed += dt;
   const wasGrounded = bike.grounded;
   const oldSlope = slope(bike.x);
-  // Taper engine thrust at speed. Gravity can still accelerate the bike downhill.
-  const highSpeed = clamp((40 - bike.vx) / 14, 0, 1);
+  // Preserve the lower-speed power curve. Once a descent or landing builds
+  // enough momentum, keep pulling towards the higher speed limit.
+  const topEnd = clamp((bike.vx - 36) / 5, 0, 1);
+  const powerCeiling = mix(40, speedLimit, topEnd);
+  const highSpeed = clamp((powerCeiling - bike.vx) / 14, 0, 1);
   if (transmission === 'automatic' && wasGrounded) {
     while (bike.gear < gearSpeeds.length - 1 && bike.vx >= gearSpeeds[bike.gear]) bike.gear++;
     while (bike.gear > 0 && bike.vx < gearSpeeds[bike.gear - 1] - 2.5) bike.gear--;
@@ -546,7 +550,7 @@ function ride(dt) {
   const acceleration = wasGrounded
     ? enginePower * control.gas * highSpeed * drive - 28 * control.brake - 17 * grade - climbLoad - 1.6 - bike.vx * .22
     : enginePower * .1 * control.gas * highSpeed - .2 - bike.vx * .15;
-  bike.vx = clamp(bike.vx + acceleration * dt, 0, boostLimit);
+  bike.vx = clamp(bike.vx + acceleration * dt, 0, speedLimit);
   bike.x += bike.vx * dt;
   const pitch = slope(bike.x);
   const floor = axleHeight(bike.x);
@@ -583,11 +587,16 @@ function ride(dt) {
     const rebound = bounce + valleyPop;
     bike.vy = bike.vx * Math.tan(pitch) + rebound;
     if (rebound > 0) {
+      const roughBounce = bounce >= 2.2 && Math.abs(bike.landingSpin) > 2.3 &&
+        Math.abs(angleDiff(bike.angle, pitch)) > .36;
       bike.y = landingFloor;
-      bike.spin = bike.spin * .4 + bike.landingSpin;
+      bike.spin = roughBounce
+        ? clamp(bike.spin * .55 + bike.landingSpin * 1.24, -10.8, 10.8)
+        : bike.spin * .4 + bike.landingSpin;
       bike.landingSpin = 0;
-      startFlight();
-      if (valleyPop > 0) announce('Suspension rebound');
+      startFlight(roughBounce);
+      if (roughBounce) announce('Rough bounce · Counter-lean');
+      else if (valleyPop > 0) announce('Suspension rebound');
     } else {
       bike.grounded = true;
       bike.angle += (bike.landingSpin + angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
@@ -833,7 +842,10 @@ function courseSigns(px, py, zoom) {
     }
   }
 }
-function drawBike(x, y, angle, zoom, ghost, distance, compression = 0) {
+function riderCounterLean(angle, airborne) {
+  return airborne ? clamp(Math.sin(angle) * 1.65, -1, 1) : 0;
+}
+function drawBike(x, y, angle, zoom, ghost, distance, compression = 0, airborne = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-angle);
@@ -862,13 +874,21 @@ function drawBike(x, y, angle, zoom, ghost, distance, compression = 0) {
   path([[-1.18,-.49],[-.85,-.73],[.02,-.73],[.64,-.91],[.56,-.58],[.14,-.48],[-.4,-.55]], accent, shadow, .06);
   line([[.61,-.58],[1.03,-.65],[1.38,-.49]], accent, .13);
   line([[-.69,-.73],[-.16,-.72]], shadow, .13);
-  line([[-.42,-.85],[.04,-.63],[-.27,-.27],[.05,-.28]], shadow, .22);
-  line([[-.42,-.85],[-.47,-1.22],[-.17,-1.58]], shadow, .37);
-  line([[-.42,-.88],[-.47,-1.21],[-.17,-1.58]], accent, .23);
-  line([[-.18,-1.51],[.19,-1.26],[.56,-1.02]], shadow, .17);
-  line([[-.18,-1.51],[.19,-1.26],[.52,-1.05]], light, .09);
-  circle(-.08,-1.8,.261, light, shadow, .075);
-  line([[-.062,-1.84],[.19,-1.79],[.22,-1.71]], shadow, .1);
+  const lean = riderCounterLean(angle, airborne);
+  const crouch = Math.abs(lean) * .10;
+  const hip = [-.42 + lean * .24, -.85];
+  const waist = [-.47 + lean * .43, -1.22 + crouch];
+  const shoulder = [-.17 + lean * .52, -1.58 + crouch];
+  const elbow = [.19 + lean * .28, -1.26 + crouch * .5];
+  const helmet = [-.08 + lean * .61, -1.8 + crouch];
+  line([hip,[.04 + lean * .14,-.63],[-.27,-.27],[.05,-.28]], shadow, .22);
+  line([hip,waist,shoulder], shadow, .37);
+  line([hip,waist,shoulder], accent, .23);
+  line([shoulder,elbow,[.56,-1.02]], shadow, .17);
+  line([shoulder,elbow,[.52,-1.05]], light, .09);
+  circle(helmet[0],helmet[1],.261,light,shadow,.075);
+  line([[helmet[0]+.018,helmet[1]-.04],[helmet[0]+.27,helmet[1]+.01],
+    [helmet[0]+.30,helmet[1]+.09]], shadow, .1);
   ctx.restore();
 }
 function ghostAt(time) {
@@ -896,8 +916,12 @@ function draw() {
   }
   ctx.globalAlpha = 1;
   const ghost = showGhost && state === 'running' ? ghostAt(elapsed) : null;
-  if (ghost) drawBike(px(ghost[0]), py(ghost[1]), ghost[2], zoom, true, ghost[0]);
-  drawBike(px(bike.x), py(bike.y), bike.angle, zoom, false, bike.x, Math.max(bike.compression, bike.valleyCompression));
+  if (ghost) {
+    const airborne = ghost[1] > axleHeight(ghost[0]) + .12;
+    drawBike(px(ghost[0]), py(ghost[1]), ghost[2], zoom, true, ghost[0], 0, airborne);
+  }
+  drawBike(px(bike.x), py(bike.y), bike.angle, zoom, false, bike.x,
+    Math.max(bike.compression, bike.valleyCompression), !bike.grounded);
   if (mode === 'mouse' && state === 'running') {
     const centreX = width * .5;
     const centreY = height * .66;
