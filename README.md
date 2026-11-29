@@ -2,9 +2,9 @@
 
 [Play Dirt Bike](https://ollieroberts.github.io/dirt-bike/)
 
-A browser-based, side-scrolling motocross time trial with three original courses. Manage your momentum uphill, adjust your pitch in the air, and race the ghost of your best ride. Inspired by the time-trial and control mechanics of [Brad Quick's 1995 Dirt Bike](https://www.macintoshrepository.org/4166-dirt-bike).
+A browser-based, side-scrolling motocross time trial with seven original courses. Manage your momentum uphill, adjust your pitch in the air, and race the ghost of your best ride. Inspired by the time-trial and control mechanics of [Brad Quick's 1995 Dirt Bike](https://www.macintoshrepository.org/4166-dirt-bike).
 
-Open `index.html` in a modern browser to play. The game runs offline with no dependencies.
+Open `index.html` in a modern browser to play. The game runs offline with no dependencies. Spoken reactions use the browser’s speech voices when available.
 
 | Control | Keyboard | Mouse mode |
 | --- | --- | --- |
@@ -15,6 +15,10 @@ Open `index.html` in a modern browser to play. The game runs offline with no dep
 | Pause / resume | P | Pause / Resume button |
 | Restart | R | Restart button |
 
-On a touchscreen, start the ride and use the on-screen throttle, brake and lean buttons. Crashes cost three seconds and send you back to the last checkpoint. Best times and ghosts are saved separately for each course in your browser.
+Choose **Soft**, **Medium** or **Firm** suspension before starting. Soft absorbs more landing speed loss and settles more slowly. Medium balances those effects. Firm gives more rebound off a jump and resists bottoming out.
+
+Hold lean back for a backflip or lean forward for a front flip. Release before touchdown so you can match the slope. Clean downhill landings turn some of your downward momentum into extra speed. Try Ironstone Mesa for long jumps. Turn on sound to hear the engine and spoken reactions.
+
+On a touchscreen, start the ride and use the on-screen throttle, brake and lean buttons. Crashes cost three seconds and send you back to the last checkpoint. Best times and ghosts are saved separately for each course in your browser. When racing a ghost, checkpoints show the time difference.
 
 For GitHub Pages, publish the root of the `main` branch. The entry point is `index.html`.
