@@ -16,6 +16,7 @@
 .leaderboard{border-top:1px solid var(--line);padding:12px 14px}
 .leaderboard h2{font-size:16px;margin:0}.leaderboard p{margin:6px 0 0;color:var(--muted);font-size:12px}
 .leaderboard ol{columns:2;column-gap:26px;margin:8px 0 0;padding-left:22px;color:var(--muted);font:700 13px ui-monospace,monospace}
+.leaderboard details{margin-top:10px;color:var(--muted);font-size:12px}.leaderboard summary{cursor:pointer}
 .leaderboard li{break-inside:avoid;padding:4px 0}.leaderboard time{color:var(--paper);font-variant-numeric:tabular-nums}
 .touch,.touch button,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .touch{flex-wrap:wrap}.touch [hidden]{display:none}.touch button{min-height:40px}
@@ -39,9 +40,10 @@
 <div class="stage-foot"><span id="status" role="status">Ready</span><div><button class="quiet" id="pause" disabled>Pause</button> <button class="quiet" id="restart" disabled>Restart</button></div></div>
 <section class="leaderboard" aria-labelledby="leaderboardTitle">
 <h2 id="leaderboardTitle">Top 10 times</h2><p id="scoreCourse"></p><ol id="scores"></ol>
+<details id="previousLayout" hidden><summary>Previous layout times</summary><ol id="previousScores"></ol></details>
 </section>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Aim for both wheels together, or touch the front wheel down first to sweep into a descent for a boost. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
 </div>
 </main>
 <footer class="bottom">Top times and best-run ghosts are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
@@ -50,22 +52,22 @@
 'use strict';
 
 const tracks = [
-  { name: 'Pine Ridge', level: 'Beginner', description: 'Rolling hills and forgiving landings.', sky: ['#a5bfab', '#ead7a3'], hills: ['#9ba789', '#536b55'], dirt: ['#805138', '#412e27'], trail: '#d7a467', flora: 'pine', seed: 17,
+  { name: 'Pine Ridge', rollers: [[42,147,.83,24],[238,376,.93,28],[414,520,.67,22]], level: 'Beginner', description: 'Rolling hills and forgiving landings.', sky: ['#a5bfab', '#ead7a3'], hills: ['#9ba789', '#536b55'], dirt: ['#805138', '#412e27'], trail: '#d7a467', flora: 'pine', seed: 17,
     height: [0,0,0,12,26,22,-4,-16,0,27,36,10,-19,-17,7,19,5,-10,0,25,46,36,10,-9,5,12,6,0,0] },
-  { name: 'Copper Quarry', level: 'Intermediate', description: 'Steeper faces and quick drops.', sky: ['#dbab8f','#f7d397'], hills: ['#bb846f','#875b51'], dirt: ['#9f533c','#4b292a'], trail: '#efa46c', flora: 'rock', seed: 24,
+  { name: 'Copper Quarry', rollers: [[36,116,.91,23],[182,311,1.04,26],[421,509,.96,19],[560,665,.78,23]], level: 'Intermediate', description: 'Steeper faces and quick drops.', sky: ['#dbab8f','#f7d397'], hills: ['#bb846f','#875b51'], dirt: ['#9f533c','#4b292a'], trail: '#efa46c', flora: 'rock', seed: 24,
     height: [0,0,0,20,52,49,13,-25,-29,-4,32,55,29,-17,-36,-19,14,38,52,22,-16,-15,11,47,72,54,5,-32,-22,4,34,68,46,6,-10,0,0] },
-  { name: 'Snowline Pass', level: 'Advanced', description: 'High crests and technical descents.', sky: ['#8ca8b6','#e4ded0'], hills: ['#a4b2b5','#677e88'], dirt: ['#6b6866','#303941'], trail: '#e7e3d7', flora: 'alpine', seed: 52,
+  { name: 'Snowline Pass', rollers: [[40,94,.78,22],[184,303,1.10,27],[468,579,.98,22],[695,805,1.03,25]], level: 'Advanced', description: 'High crests and technical descents.', sky: ['#8ca8b6','#e4ded0'], hills: ['#a4b2b5','#677e88'], dirt: ['#6b6866','#303941'], trail: '#e7e3d7', flora: 'alpine', seed: 52,
     height: [0,0,0,26,62,80,57,15,-28,-42,-19,20,59,81,38,-6,-40,-51,-12,25,60,101,117,88,45,-7,-44,-56,-18,20,69,85,42,3,-28,-39,-5,40,70,39,6,0,0] },
-  { name: 'Saltpan Sprint', level: 'Beginner', description: 'Fast flats broken by tight rows of small rollers.', sky: ['#b8d0c7','#fff0ce'], hills: ['#d4c3a4','#97a99d'], dirt: ['#b49672','#645451'], trail: '#fff0d8', flora: 'scrub', seed: 33, spacing: 12,
+  { name: 'Saltpan Sprint', rollers: [[28,72,.52,18],[158,235,.74,22],[326,432,.76,20]], level: 'Beginner', description: 'Fast flats broken by tight rows of small rollers.', sky: ['#b8d0c7','#fff0ce'], hills: ['#d4c3a4','#97a99d'], dirt: ['#b49672','#645451'], trail: '#fff0d8', flora: 'scrub', seed: 33, spacing: 12,
     height: [0,0,0,0,0,0,1,4,0,4,0,4,0,4,0,0,0,0,0,0,1,5,0,5,0,5,0,5,0,0,0,0,0,0,0,0,0,0,0,0] },
-  { name: 'Ironstone Mesa', level: 'Intermediate', description: 'Wide tabletops with long drop-offs and room to flip.', sky: ['#bb766d','#f5c385'], hills: ['#b07567','#704951'], dirt: ['#a64e35','#482c30'], trail: '#ffb569', flora: 'cactus', seed: 79, spacing: 16,
+  { name: 'Ironstone Mesa', rollers: [[44,86,.63,22],[138,219,.95,24],[300,377,.94,20],[466,555,.85,25]], level: 'Intermediate', description: 'Wide tabletops with long drop-offs and room to flip.', sky: ['#bb766d','#f5c385'], hills: ['#b07567','#704951'], dirt: ['#a64e35','#482c30'], trail: '#ffb569', flora: 'cactus', seed: 79, spacing: 16,
     height: [0,0,0,4,18,36,41,41,23,5,-4,-4,1,13,36,48,48,26,3,-12,-12,0,14,37,56,56,54,26,0,-12,-12,-8,9,31,42,42,27,8,0,0,0] },
-  { name: 'Bluegum Switchback', level: 'Advanced', description: 'A long climb through bluegums, then a staircase descent.', sky: ['#8eafa1','#dce5b9'], hills: ['#8ba88e','#45675f'], dirt: ['#685243','#364342'], trail: '#cdc288', flora: 'gum', seed: 96, spacing: 17,
+  { name: 'Bluegum Switchback', rollers: [[47,143,.79,23],[205,276,.67,21],[321,421,.88,23],[451,596,1.00,25]], level: 'Advanced', description: 'A long climb through bluegums, then a staircase descent.', sky: ['#8eafa1','#dce5b9'], hills: ['#8ba88e','#45675f'], dirt: ['#685243','#364342'], trail: '#cdc288', flora: 'gum', seed: 96, spacing: 17,
     height: [0,0,0,7,19,36,54,66,66,70,88,109,124,124,129,143,158,163,157,137,136,117,115,94,92,74,71,52,47,37,34,38,26,10,9,0,0,0,0] },
-  { name: 'Blackwater Boardwalk', level: 'Intermediate', description: 'Low marsh banks, fast causeways and short kicker jumps.', sky: ['#9c99bc','#f0cdb0'], hills: ['#9d94ac','#625a7b'], dirt: ['#665369','#333143'], trail: '#d7b8ba', flora: 'reeds', seed: 108, spacing: 14,
+  { name: 'Blackwater Boardwalk', rollers: [[44,111,.72,20],[205,280,.81,19],[321,373,.72,20],[479,541,.73,18]], level: 'Intermediate', description: 'Low marsh banks, fast causeways and short kicker jumps.', sky: ['#9c99bc','#f0cdb0'], hills: ['#9d94ac','#625a7b'], dirt: ['#665369','#333143'], trail: '#d7b8ba', flora: 'reeds', seed: 108, spacing: 14,
     height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] },
   {
-    name: 'Kelp Coast', level: 'Intermediate', spacing: 16, flora: 'coast', seed: 119,
+    name: 'Kelp Coast', rollers: [[42,138,.91,22],[169,263,.83,21],[359,502,.85,24],[580,730,1.04,25]], level: 'Intermediate', spacing: 16, flora: 'coast', seed: 119,
     description: 'Race along wind-cut headlands, down sharp cliff ramps and across a low beach sprint.',
     sky: ['#77abc1','#d9e0bf'], hills: ['#548b95','#567f78'], dirt: ['#796e59','#344d4c'], trail: '#e2c894',
     height: [
@@ -75,7 +77,7 @@ const tracks = [
     ]
   },
   {
-    name: 'Glass Dunes', level: 'Beginner', spacing: 18, flora: 'dunes', seed: 135,
+    name: 'Glass Dunes', rollers: [[55,157,.99,27],[247,372,1.22,28],[449,571,.92,24],[645,826,1.24,31],[846,911,.66,22]], level: 'Beginner', spacing: 18, flora: 'dunes', seed: 135,
     description: 'Sweep across broad dunes and pump through deep, smooth bowls before a fast run to the line.',
     sky: ['#d59b9c','#ffe0a9'], hills: ['#d29879','#b46c58'], dirt: ['#c48146','#744838'], trail: '#ffe0a0',
     height: [
@@ -85,7 +87,7 @@ const tracks = [
     ]
   },
   {
-    name: 'Fern Gully', level: 'Advanced', spacing: 12, flora: 'fern', seed: 163,
+    name: 'Fern Gully', rollers: [[38,180,.61,17],[211,310,.74,18],[382,524,1.02,24],[581,749,.61,17]], level: 'Advanced', spacing: 12, flora: 'fern', seed: 163,
     description: 'Pick a line through tight roots and rock steps, then crest the ridge above the gully.',
     sky: ['#739b88','#c3d4ad'], hills: ['#719b82','#416f61'], dirt: ['#65533f','#2e443c'], trail: '#c4ab65',
     height: [
@@ -95,7 +97,7 @@ const tracks = [
     ]
   },
   {
-    name: 'Ember Caldera', level: 'Advanced', spacing: 22, flora: 'ember', seed: 197,
+    name: 'Ember Caldera', rollers: [[50,217,.90,22],[285,420,.92,24],[465,587,.77,21],[637,811,.99,23],[877,1101,1.13,25],[1179,1348,1.04,24],[1410,1549,.89,23],[1725,1875,.93,21],[1940,2137,1.08,26]], level: 'Advanced', spacing: 22, flora: 'ember', seed: 197,
     description: 'An endurance ride across ash flats, the caldera rim, a broken lava field and a final crater climb.',
     sky: ['#826783','#e3a081'], hills: ['#8d6579','#513e58'], dirt: ['#614653','#302637'], trail: '#f4ae78',
     checkpointSamples: [12,25,39,52,66,81,94],
@@ -111,7 +113,7 @@ const tracks = [
     ]
   },
   {
-    name: 'The Great Divide', level: 'Advanced', spacing: 24, flora: 'divide', seed: 241,
+    name: 'The Great Divide', rollers: [[48,235,.77,23],[355,550,.90,26],[641,782,.96,24],[865,1080,1.17,25],[1153,1324,.95,23],[1390,1580,1.15,27],[1703,1840,.93,24],[1937,2054,.82,21],[2159,2292,1.01,23],[2398,2550,.86,24],[2638,2840,1.04,22],[2940,3158,1.03,26]], level: 'Advanced', spacing: 24, flora: 'divide', seed: 241,
     description: 'A marathon over two mountain passes, with canyon rock steps, a high saddle and a long finishing descent.',
     sky: ['#727dba','#dadbed'], hills: ['#838cb6','#5f688d'], dirt: ['#666d7e','#323b51'], trail: '#f0e0bb',
     checkpointSamples: [13,27,39,53,66,80,93,107,120,131],
@@ -146,6 +148,8 @@ const startX = 9;
 const courseFinish = course => (course.height.length - 1) * (course.spacing ?? 20) - 9;
 const courseDistance = course => (courseFinish(course) - startX).toLocaleString('en-AU') + ' m';
 const wheelRadius = .47;
+const halfWheelbase = 1.1;
+const recordsKey = 'dirt-bike-records-v2';
 const axleHeight = x => ground(x) + wheelRadius / Math.cos(slope(x));
 const step = 1 / 120;
 const sampleRate = 15;
@@ -169,9 +173,9 @@ function timeText(seconds) {
   const centis = Math.floor(seconds * 100 + .00001);
   return Math.floor(centis / 6000) + ':' + String(Math.floor(centis / 100) % 60).padStart(2, '0') + '.' + String(centis % 100).padStart(2, '0');
 }
-function loadRecords() {
+function loadRecords(key = recordsKey) {
   try {
-    const records = JSON.parse(localStorage.getItem('dirt-bike-records-v1'));
+    const records = JSON.parse(localStorage.getItem(key));
     return tracks.map((_, index) => {
       const item = records?.[index];
       if (!Number.isFinite(item?.time) || item.time <= 0 || !Array.isArray(item.samples)
@@ -188,6 +192,7 @@ function loadRecords() {
 }
 
 const records = loadRecords();
+const previousLayoutRecords = loadRecords('dirt-bike-records-v1');
 let index = 0;
 let track = tracks[index];
 let finishX;
@@ -231,11 +236,18 @@ function ground(x) {
   const cube = square * t;
   const elevation = (2 * cube - 3 * square + 1) * a + (cube - 2 * square + t) * m +
     (-2 * cube + 3 * square) * b + (cube - square) * n;
-  return elevation * .74;
+  const section = track.rollers?.find(([from, to]) => x > from && x < to);
+  if (!section) return elevation * .74;
+  const [from, to, amplitude, spacingBetweenCrests] = section;
+  const edge = clamp(Math.min(x - from, to - x) / spacingBetweenCrests, 0, 1);
+  const fade = edge * edge * (3 - 2 * edge);
+  const phase = twoPi * (x - from) / spacingBetweenCrests;
+  const razorback = .74 * Math.cos(phase) + .26 * Math.cos(phase * 2);
+  return elevation * .74 + razorback * amplitude * fade;
 }
 function slope(x) { return Math.atan2(ground(x + 1.25) - ground(x - 1.25), 2.5); }
 function makeBike(x) {
-  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
+  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, landingSpin: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
 }
 function clearInputs() {
   keys.clear();
@@ -270,15 +282,19 @@ function refreshCourses() {
 function refreshLeaderboard() {
   const times = records[index]?.times ?? [];
   el('scoreCourse').textContent = times.length ? track.name : track.name + ' · No times yet';
-  const rows = times.map(seconds => {
+  const renderTime = seconds => {
     const row = document.createElement('li');
     const time = document.createElement('time');
     time.textContent = timeText(seconds);
     time.dateTime = 'PT' + seconds.toFixed(2) + 'S';
     row.append(time);
     return row;
-  });
-  el('scores').replaceChildren(...rows);
+  };
+  el('scores').replaceChildren(...times.map(renderTime));
+  const previous = previousLayoutRecords[index]?.times ?? [];
+  el('previousLayout').hidden = !previous.length;
+  el('previousLayout').open = false;
+  el('previousScores').replaceChildren(...previous.map(renderTime));
 }
 function selectCourse(i) {
   stopCallout();
@@ -360,7 +376,7 @@ function finish() {
   if (times.length < scoreLimit || elapsed < times.at(-1)) {
     const best = record ? { time: elapsed, samples: runSamples } : previousBest;
     records[index] = { ...best, times: [...times, elapsed].sort((a, b) => a - b).slice(0, scoreLimit) };
-    try { localStorage.setItem('dirt-bike-records-v1', JSON.stringify(records)); }
+    try { localStorage.setItem(recordsKey, JSON.stringify(records)); }
     catch { stored = false; }
   }
   state = 'finished';
@@ -442,22 +458,28 @@ function turnInAir(lean, dt) {
     playCallout('Woah!', .42);
   }
 }
-function land(pitch, groundSpeed) {
+function land(pitch, groundSpeed, contact = 0) {
   const mismatch = Math.abs(angleDiff(bike.angle, pitch));
-  const impact = Math.max(0, groundSpeed - bike.vy);
+  const impact = Math.max(0, groundSpeed - bike.vy - contact * .85 * bike.spin);
   const limit = bike.airtime > .22 ? spring.landingAngle : (spring.shortLandingAngle ?? 1.30);
   const badAngle = (mismatch > limit && impact > 3) || (bike.airtime > .22 && mismatch > limit + .25);
   const hardImpact = impact > spring.bottomOut && mismatch > Math.min(.82, spring.landingAngle * .85);
   if (badAngle || hardImpact) return null;
+
+  // A front-wheel strike pitches the nose up. A rear-wheel strike pitches it down.
+  const sweep = contact === 1 && pitch < -.17 && mismatch < .33 && bike.spin < 1.2;
+  bike.landingSpin = contact * clamp(impact * .32, 0, 6.5) * (sweep ? .44 : 1);
   bike.compression = Math.min(spring.impactTravel ?? .25, impact * spring.absorption * .09);
   const rebound = Math.min(spring.reboundLimit, Math.max(0, impact - 4) * spring.bounce);
   const bounce = rebound >= .6 ? rebound : 0;
   if (bike.airtime < .14) return bounce;
 
-  const clean = clamp(1 - mismatch / .72, 0, 1);
+  const clean = sweep ? 1 : clamp(1 - mismatch / .72, 0, 1);
   const downhill = Math.max(0, -Math.sin(pitch));
   const carry = Math.max(0, bike.vy * Math.sin(pitch)) * .53;
-  const gain = downhill > .12 && bike.vy < 0 ? Math.min(9, (carry + downhill * 4) * clean) : 0;
+  const gain = downhill > .12 && bike.vy < 0
+    ? Math.min(9, (carry + downhill * 4) * clean) * (sweep ? 1.12 : 1)
+    : 0;
   const loss = Math.min(3, impact * spring.absorption * (1 - clean * .65));
   const previousSpeed = bike.vx;
   bike.vx = clamp(previousSpeed + gain - loss, 0, boostLimit);
@@ -468,7 +490,7 @@ function land(pitch, groundSpeed) {
     announce((Math.abs(turns) > 1 ? Math.abs(turns) + '× ' : '') + trick + ' landed' + (speedGain > 1 ? ' · Downhill boost' : ''));
     playCallout('Keep it up!');
   } else if (speedGain > 1) {
-    announce('Downhill boost · +' + Math.round(speedGain * 3.6) + ' km/h');
+    announce((sweep ? 'Downhill sweep' : 'Downhill boost') + ' · +' + Math.round(speedGain * 3.6) + ' km/h');
     playCallout('Keep it up!');
   }
   return bounce;
@@ -521,15 +543,25 @@ function ride(dt) {
   const nextY = bike.y + bike.vy * dt - .5 * gravity * dt * dt;
   // Follow the bike's ballistic path when the trail falls away beneath it.
   const clearance = wasGrounded ? .00005 : 0;
+  let landingFloor = floor;
+  let contact = 0;
+  if (!wasGrounded && bike.airtime > .09) {
+    const offset = halfWheelbase * Math.cos(bike.angle);
+    const rise = halfWheelbase * Math.sin(bike.angle);
+    const front = axleHeight(bike.x + offset) - rise;
+    const rear = axleHeight(bike.x - offset) + rise;
+    landingFloor = Math.max(floor, front, rear);
+    if (Math.abs(front - rear) > .20) contact = front > rear ? 1 : -1;
+  }
   bike.compression *= Math.exp(-spring.recovery * dt);
-  if (nextY > floor + clearance) {
+  if (nextY > landingFloor + clearance) {
     bike.y = nextY;
     bike.vy -= gravity * dt;
     if (wasGrounded) startFlight();
     turnInAir(control.lean, dt);
   } else {
     bike.y = floor;
-    const bounce = wasGrounded ? 0 : land(pitch, groundSpeed);
+    const bounce = wasGrounded ? 0 : land(pitch, groundSpeed, contact);
     if (bounce === null) {
       crash();
       if (state === 'running') saveSample();
@@ -539,14 +571,17 @@ function ride(dt) {
     const rebound = bounce + valleyPop;
     bike.vy = bike.vx * Math.tan(pitch) + rebound;
     if (rebound > 0) {
-      bike.spin *= .4;
+      bike.y = landingFloor;
+      bike.spin = bike.spin * .4 + bike.landingSpin;
+      bike.landingSpin = 0;
       startFlight();
       if (valleyPop > 0) announce('Suspension rebound');
     } else {
       bike.grounded = true;
-      bike.angle += angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
-        Math.min(1, spring.recovery * dt);
-      bike.spin = clamp((pitch - oldSlope) / dt, -2, 2);
+      bike.angle += (bike.landingSpin + angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
+        spring.recovery) * dt;
+      bike.landingSpin *= Math.exp(-10 * dt);
+      bike.spin = clamp((pitch - oldSlope) / dt, -2, 2) + bike.landingSpin;
     }
     if (bike.vx > 5 && elapsed >= nextDust) {
       nextDust = elapsed + .035;
@@ -798,7 +833,7 @@ function drawBike(x, y, angle, zoom, ghost, distance, compression = 0) {
   const shadow = ghost ? '#213f42' : '#242623';
   if (ghost) ctx.globalAlpha = .53;
   const wheelTurn = distance / wheelRadius;
-  for (const wheel of [-1.1, 1.1]) {
+  for (const wheel of [-halfWheelbase, halfWheelbase]) {
     circle(wheel, 0, wheelRadius, shadow);
     circle(wheel, 0, .335, '#55574b', light, .058);
     for (let i = 0; i < 4; i++) {
