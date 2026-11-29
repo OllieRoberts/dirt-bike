@@ -63,7 +63,71 @@ const tracks = [
   { name: 'Bluegum Switchback', level: 'Advanced', description: 'A long climb through bluegums, then a staircase descent.', sky: ['#8eafa1','#dce5b9'], hills: ['#8ba88e','#45675f'], dirt: ['#685243','#364342'], trail: '#cdc288', flora: 'gum', seed: 96, spacing: 17,
     height: [0,0,0,7,19,36,54,66,66,70,88,109,124,124,129,143,158,163,157,137,136,117,115,94,92,74,71,52,47,37,34,38,26,10,9,0,0,0,0] },
   { name: 'Blackwater Boardwalk', level: 'Intermediate', description: 'Low marsh banks, fast causeways and short kicker jumps.', sky: ['#9c99bc','#f0cdb0'], hills: ['#9d94ac','#625a7b'], dirt: ['#665369','#333143'], trail: '#d7b8ba', flora: 'reeds', seed: 108, spacing: 14,
-    height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] }
+    height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] },
+  {
+    name: 'Kelp Coast', level: 'Intermediate', spacing: 16, flora: 'coast', seed: 119,
+    description: 'Race along wind-cut headlands, down sharp cliff ramps and across a low beach sprint.',
+    sky: ['#77abc1','#d9e0bf'], hills: ['#548b95','#567f78'], dirt: ['#796e59','#344d4c'], trail: '#e2c894',
+    height: [
+      0,0,0,4,12,26,39,47,42,34,34,30,16,2,-11,-13,-13,-12,
+      -11,-8,4,17,19,12,-5,-16,-21,-23,-23,-22,-22,-21,-20,-18,
+      -10,4,21,34,46,38,26,12,-2,-11,-13,-10,-3,4,6,4,2,0,0,0
+    ]
+  },
+  {
+    name: 'Glass Dunes', level: 'Beginner', spacing: 18, flora: 'dunes', seed: 135,
+    description: 'Sweep across broad dunes and pump through deep, smooth bowls before a fast run to the line.',
+    sky: ['#d59b9c','#ffe0a9'], hills: ['#d29879','#b46c58'], dirt: ['#c48146','#744838'], trail: '#ffe0a0',
+    height: [
+      0,0,0,2,8,18,30,37,36,27,12,-6,-23,-32,-34,-29,-17,-1,16,28,34,
+      34,27,15,2,-9,-15,-17,-15,-8,6,23,39,49,51,47,35,17,0,-15,-23,
+      -23,-16,-4,8,13,12,8,4,2,1,0,0,0
+    ]
+  },
+  {
+    name: 'Fern Gully', level: 'Advanced', spacing: 12, flora: 'fern', seed: 163,
+    description: 'Pick a line through tight roots and rock steps, then crest the ridge above the gully.',
+    sky: ['#739b88','#c3d4ad'], hills: ['#719b82','#416f61'], dirt: ['#65533f','#2e443c'], trail: '#c4ab65',
+    height: [
+      0,0,0,3,7,3,9,5,11,8,13,9,12,5,-1,-8,-11,-11,-7,-11,-6,-10,-3,
+      -7,1,-3,5,12,22,31,39,45,48,47,44,40,35,27,19,9,0,-10,-17,-19,
+      -18,-16,-11,-13,-5,-9,1,1,9,15,19,20,16,15,7,7,0,-5,-6,-3,1,0,0,0
+    ]
+  },
+  {
+    name: 'Ember Caldera', level: 'Advanced', spacing: 22, flora: 'ember', seed: 197,
+    description: 'An endurance ride across ash flats, the caldera rim, a broken lava field and a final crater climb.',
+    sky: ['#826783','#e3a081'], hills: ['#8d6579','#513e58'], dirt: ['#614653','#302637'], trail: '#f4ae78',
+    checkpointSamples: [12,25,39,52,66,81,94],
+    height: [
+      // Ash flats and the approach to the rim.
+      0,0,0,0,2,5,5,2,-1,-3,-3,-1,2,6,14,27,42,59,74,85,91,98,98,96,92,91,
+      // Broken terraces down into the caldera.
+      75,58,41,32,34,42,31,12,-3,-11,-10,-7,-8,-8,-4,6,20,31,28,14,-3,-17,-22,-23,-23,-21,-18,
+      // Lava field and a staggered climb to the crater wall.
+      -11,-1,-4,1,17,36,32,18,2,-8,-9,-6,3,16,32,47,60,64,64,68,81,96,
+      // The rim traverse and long run down the far side.
+      109,117,120,119,117,118,113,99,82,62,43,26,18,17,15,10,-1,-12,-16,-14,-9,-3,0,0,0,0
+    ]
+  },
+  {
+    name: 'The Great Divide', level: 'Advanced', spacing: 24, flora: 'divide', seed: 241,
+    description: 'A marathon over two mountain passes, with canyon rock steps, a high saddle and a long finishing descent.',
+    sky: ['#727dba','#dadbed'], hills: ['#838cb6','#5f688d'], dirt: ['#666d7e','#323b51'], trail: '#f0e0bb',
+    checkpointSamples: [13,27,39,53,66,80,93,107,120,131],
+    height: [
+      // Foothills with room to build speed into the first pass.
+      0,0,0,0,3,9,18,23,24,20,14,7,3,1,3,10,22,37,53,68,79,86,89,90,91,94,99,105,
+      // The first summit and its open, steep run into the canyon.
+      114,125,135,146,139,127,123,110,94,76,57,39,24,15,9,6,2,1,1,3,8,20,35,46,42,
+      // Rock steps through the canyon, then an open run-up across the valley.
+      27,13,4,0,-3,1,14,28,41,36,19,6,1,-7,-12,-12,-8,-3,2,5,7,7,6,8,12,20,32,46,
+      // High saddle and the climb to the second pass.
+      61,75,83,84,84,83,82,85,95,109,124,140,153,162,167,168,167,165,165,164,160,149,
+      // The second descent, broken by benches and a final set of rollers.
+      131,110,89,72,64,61,61,60,53,39,22,7,-3,-7,-7,-5,3,15,29,18,7,-1,-5,-4,3,10,7,4,1,0,0,0
+    ]
+  }
 ];
 const suspension = {
   superSoft: { bounce: .76, reboundLimit: 16, travel: .36, valleyPop: 52, bottomOut: 34, recovery: 8.5, absorption: .07, landingAngle: 1.28 },
@@ -79,6 +143,8 @@ const boostLimit = 40;
 const gearSpeeds = [8, 15, 22, 29, 40];
 const scoreLimit = 10;
 const startX = 9;
+const courseFinish = course => (course.height.length - 1) * (course.spacing ?? 20) - 9;
+const courseDistance = course => (courseFinish(course) - startX).toLocaleString('en-AU') + ' m';
 const wheelRadius = .47;
 const axleHeight = x => ground(x) + wheelRadius / Math.cos(slope(x));
 const step = 1 / 120;
@@ -219,13 +285,14 @@ function selectCourse(i) {
   index = i;
   track = tracks[i];
   const spacing = track.spacing ?? 20;
-  finishX = (track.height.length - 1) * spacing - 9;
-  checkpoints = [0.28, 0.55, 0.79].map(fraction =>
-    Math.round(finishX * fraction / spacing) * spacing);
+  finishX = courseFinish(track);
+  const samples = track.checkpointSamples ?? [0.28, 0.55, 0.79].map(fraction =>
+    Math.round(finishX * fraction / spacing));
+  checkpoints = samples.map(sample => sample * spacing);
   resetRun();
   state = 'ready';
   el('trackName').textContent = track.name;
-  el('trackDistance').textContent = (finishX - startX) + ' m · ' + track.level;
+  el('trackDistance').textContent = courseDistance(track) + ' · ' + track.level;
   showOverlay('Time trial', 'Ready to ride?', track.description, 'Start ride', startRun);
   say('Ready');
   refreshCourses();
@@ -530,6 +597,42 @@ function landscape(cameraX) {
     ctx.fillRect(x - 34, y, 68, 2);
     ctx.fillRect(x - 62, y + 5, 123, 1);
   }
+  if (track.flora === 'coast') {
+    const tide = height * .45;
+    ctx.fillStyle = '#6098aa';
+    ctx.fillRect(0, tide, width, height - tide);
+    for (let i = 0; i < 18; i++) {
+      const x = ((random(i * 3 + 89) * width - cameraX * 1.8) % width + width) % width;
+      const y = tide + height * (.015 + random(i + 23) * .19);
+      line([[x,y],[x + 12 + random(i + 6) * 70,y]], '#d8eddf9a', 1.5);
+    }
+    const x = width * .71 - cameraX * .06;
+    const y = tide + height * .055;
+    const tower = height * .115;
+    path([[x-7,y],[x-4,y-tower],[x+5,y-tower],[x+9,y]], '#eee5ce');
+    ctx.fillStyle = '#883f4e';
+    ctx.fillRect(x-4,y-tower*.78,10,tower*.19);
+    path([[x-7,y-tower],[x+.5,y-tower-8],[x+8,y-tower]], '#3a4d5c');
+  }
+  if (track.flora === 'ember') {
+    const x = width * .53 - cameraX * .04;
+    const y = height * .29;
+    path([[x-width*.31,height*.63],[x-32,y+13],[x-17,y],[x+23,y+3],[x+64,y+32],
+      [x+width*.34,height*.63]], '#745068');
+    for (let i = 0; i < 6; i++) {
+      circle(x - 5 + i * 12, y - 10 - i * 10, 9 + i * 4, '#d4a7a32c');
+    }
+  }
+  if (track.flora === 'divide') {
+    for (let i = 0; i < 5; i++) {
+      const x = (i * .26 - .05) * width - cameraX * .08;
+      const y = height * (.19 + random(i + 43) * .17);
+      const spread = width * .22;
+      path([[x-spread,height*.57],[x,y],[x+spread,height*.57]], i % 2 ? '#7e86aa' : '#737997');
+      path([[x,y],[x-spread*.38,y+height*.14],[x-spread*.10,y+height*.10],
+        [x+spread*.12,y+height*.13],[x+spread*.35,y+height*.12]], '#e0dfed');
+    }
+  }
   track.hills.forEach((color, layer) => {
     const points = [[0, height]];
     const offset = cameraX * (layer ? 4 : 1.8);
@@ -539,7 +642,10 @@ function landscape(cameraX) {
       if (track.flora === 'scrub' || track.flora === 'reeds') ridge *= .23;
       if (track.flora === 'cactus') ridge = clamp(ridge * 3, -.075, .10);
       if (track.flora === 'gum') ridge += Math.sin(phase * .016) * .045;
-      const y = height * (.47 + layer * .135 + ridge) +
+      if (track.flora === 'dunes') ridge = .052 * Math.sin(phase * .008 + layer);
+      if (track.flora === 'fern') ridge += .020 * Math.sin(phase * .06);
+      const horizon = track.flora === 'coast' ? .59 : .47;
+      const y = height * (horizon + layer * .135 + ridge) +
         clamp((cameraY - 1) * (layer ? .9 : .4), -height * .15, height * .19);
       points.push([x, y]);
     }
@@ -558,6 +664,30 @@ function drawFlora(cameraX, px, py, zoom) {
     const a = px(x);
     const b = py(ground(x)) + 1;
     const size = (1.55 + random(seed + 8) * 3.8) * zoom;
+    if (track.flora === 'fern') {
+      const top = b - size * .70;
+      line([[a,b],[a+size*.04,top]], '#635d43', Math.max(1.5, size*.042));
+      for (const dir of [-1, 1]) {
+        for (let leaf = 0; leaf < 3; leaf++) {
+          const spread = size * (.20 + leaf * .085) * dir;
+          const tip = top + size * (.13 + leaf * .12);
+          path([[a,top+leaf*size*.045],[a+spread*.62,tip-size*.12],
+            [a+spread,tip],[a+spread*.39,tip+size*.045]], leaf % 2 ? '#56876a' : '#75a06c');
+        }
+      }
+      continue;
+    }
+    if (track.flora === 'dunes') {
+      line([[a-size*.53,b-1],[a-size*.23,b-size*.06],[a+size*.24,b-size*.04],[a+size*.43,b-1]], '#a76646', 1.2);
+      continue;
+    }
+    if (track.flora === 'coast' || track.flora === 'ember' || track.flora === 'divide') {
+      const colours = track.flora === 'ember' ? ['#432e43','#b06b63'] :
+        track.flora === 'divide' ? ['#4c586e','#aab6cd'] : ['#526964','#a7ad8a'];
+      path([[a-size*.44,b],[a-size*.22,b-size*.32],[a+size*.09,b-size*.44],[a+size*.37,b-size*.28],[a+size*.52,b]], colours[0]);
+      path([[a-size*.22,b-size*.32],[a+size*.09,b-size*.44],[a+size*.37,b-size*.28],[a+size*.02,b-size*.30]], colours[1]);
+      continue;
+    }
     if (track.flora === 'scrub') {
       const spread = size * .23;
       for (const branch of [-1, -.35, .55, 1]) {
@@ -926,7 +1056,7 @@ el('restart').addEventListener('click', startRun);
 tracks.forEach((course, i) => {
   const button = document.createElement('button');
   button.className = 'course';
-  button.innerHTML = '<small>' + course.level + '</small><strong>' + course.name + '</strong><small></small>';
+  button.innerHTML = '<small>' + course.level + ' · ' + courseDistance(course) + '</small><strong>' + course.name + '</strong><small></small>';
   button.addEventListener('click', () => { if (i !== index) selectCourse(i); });
   el('courses').append(button);
 });

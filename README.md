@@ -2,7 +2,9 @@
 
 [Play Dirt Bike](https://ollieroberts.github.io/dirt-bike/)
 
-A browser-based, side-scrolling motocross time trial with seven original courses. Manage your momentum uphill, adjust your pitch in the air, and race the ghost of your best ride. Inspired by the time-trial and control mechanics of [Brad Quick's 1995 Dirt Bike](https://www.macintoshrepository.org/4166-dirt-bike).
+A browser-based, side-scrolling motocross time trial with twelve original courses. Manage your momentum uphill, adjust your pitch in the air, and race the ghost of your best ride. Inspired by the time-trial and control mechanics of [Brad Quick's 1995 Dirt Bike](https://www.macintoshrepository.org/4166-dirt-bike).
+
+The endurance routes cover 2,182 m on Ember Caldera and 3,198 m on The Great Divide. Both have extra checkpoints for their longer runs.
 
 Open `index.html` in a modern browser to play. The game runs offline with no dependencies. Spoken reactions use the browser’s speech voices when available.
 
