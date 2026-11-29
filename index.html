@@ -6,29 +6,45 @@
 <meta name="theme-color" content="#151815">
 <title>Dirt Bike | Off-road time trials</title>
 <style>
-:root{color-scheme:dark;--ink:#151815;--panel:#20241e;--line:#353b31;--paper:#f7f0d9;--muted:#b5b6a3;--lime:#e1f481}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:15px system-ui,sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer;color:inherit}button:focus-visible{outline:2px solid var(--lime);outline-offset:4px}button:disabled{opacity:.5;cursor:default}.wrap{max-width:1420px;margin:auto;padding:0 clamp(14px,4vw,64px)}header{height:65px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-weight:950;font-style:italic;letter-spacing:-.05em;font-size:24px}.brand span{color:var(--lime)}.tag,.label,.course small,.key,.hud small,.stage-head,.sector{font:700 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em}.tag,.label,.hud small,.sector{color:var(--muted)}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:27px 0 19px}h1{margin:0;font-size:clamp(45px,7.4vw,106px);font-weight:950;font-style:italic;line-height:.83;letter-spacing:-.095em;padding-right:.14em}h1 span{color:var(--lime)}.intro p{margin:8px 0 0;color:var(--muted);font-size:14px}.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.quiet{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:8px 10px;font-size:12px;white-space:nowrap}.setup{display:flex;align-items:center;gap:6px}.setup select{background:#191c17;color:var(--paper);border:1px solid #565f46;border-radius:4px;padding:3px}.setup select:focus-visible{outline:2px solid var(--lime)}.setup select:disabled{opacity:.65}.quiet:hover,.course:hover{border-color:var(--lime)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}.stage,.rail{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.stage-head{display:flex;justify-content:space-between;padding:10px 14px;color:var(--muted);gap:8px}.stage-head strong{color:var(--lime)}.view{position:relative;overflow:hidden;background:#c5c9a0;aspect-ratio:2.16;min-height:245px}canvas{width:100%;height:100%;display:block;touch-action:none}.hud{position:absolute;top:12px;inset-inline:12px;display:flex;gap:5px;pointer-events:none;color:var(--paper);font-variant-numeric:tabular-nums}.hud div{background:#181d17ed;border-radius:4px;padding:7px 9px;min-width:70px}.hud small{display:block;font-size:9px}.hud strong{display:block;font:800 clamp(12px,2vw,20px) ui-monospace,monospace;margin-top:3px}.hud div:last-child{margin-left:auto;text-align:right}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:54px 12px 12px;background:#14181436}.overlay[hidden]{display:none}.card{background:#191e17f5;border:1px solid #555d42;border-radius:8px;text-align:center;padding:clamp(11px,2vw,25px);max-width:95%;width:330px;box-shadow:0 12px 40px #12170c44}.card h2{margin:4px 0 5px;font-weight:950;font-style:italic;font-size:clamp(23px,4.3vw,45px);line-height:1;letter-spacing:-.065em}.card p{margin:8px 0 12px;font-size:13px;color:var(--muted)}.action{border:0;background:var(--lime);color:#191f10;font-weight:900;border-radius:4px;padding:9px 18px}.action:hover{background:#f3ffbf}.progress{height:5px;background:#353b31}.progress div{height:100%;background:var(--lime);width:0}.stage-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:39px;padding:5px 12px;font-size:12px;color:var(--muted)}.stage-foot strong{color:var(--paper)}.rail{padding:14px}.rail h2{font-size:16px;margin:0 0 10px}.courses{display:grid;gap:8px}.course{width:100%;text-align:left;border:1px solid var(--line);background:#191c17;border-radius:6px;padding:9px 10px}.course[aria-pressed=true]{border-color:var(--lime);background:#2e3621}.course strong{display:block;margin:3px 0;font-size:14px}.course small{display:block;color:var(--muted);font-size:9px}.course small:first-child{color:var(--lime)}.tips{border-top:1px solid var(--line);margin-top:13px;padding-top:10px}.tips h2{margin-bottom:7px}.tips p{font-size:12px;color:var(--muted);margin:5px 0}.tips b{color:var(--paper)}.touch{display:none;justify-content:space-between;gap:8px;padding:7px}.touch div{display:flex;gap:5px}.touch button{background:#343b2a;border:1px solid #566043;border-radius:5px;padding:9px;touch-action:none;font-weight:700}.touch button.pressed{background:var(--lime);color:var(--ink)}.bottom{padding:13px 0 22px;color:var(--muted);font-size:12px}
-@media(pointer:coarse){.touch{display:flex}}@media(max-width:830px){.layout{grid-template-columns:1fr}.courses{grid-template-columns:repeat(3,1fr)}.tips{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.intro{padding-top:21px}.rail{padding:10px}.rail h2{margin-bottom:6px}}@media(max-width:480px){.courses{grid-template-columns:repeat(2,minmax(0,1fr))}header{height:46px}.intro{display:block}.tools{justify-content:flex-start;margin-top:9px}.view{min-height:230px}.stage-head,.stage-foot{padding-inline:8px}.hud{inset-inline:6px;top:6px}.hud div{min-width:0;padding:6px}.course{padding:6px}.course strong{font-size:12px}.touch button{padding:7px;font-size:12px}}
+:root{color-scheme:dark;--ink:#151815;--panel:#20241e;--line:#353b31;--paper:#f7f0d9;--muted:#b5b6a3;--lime:#e1f481}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:15px system-ui,sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer;color:inherit}button:focus-visible{outline:2px solid var(--lime);outline-offset:4px}button:disabled{opacity:.5;cursor:default}.wrap{max-width:1420px;margin:auto;padding:0 clamp(14px,4vw,64px)}header{height:65px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-weight:950;font-style:italic;letter-spacing:-.05em;font-size:24px}.brand span{color:var(--lime)}.tag,.label,.course small,.key,.hud small,.stage-head,.sector{font:700 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em}.tag,.label,.hud small,.sector{color:var(--muted)}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:27px 0 19px}h1{margin:0;font-size:clamp(45px,7.4vw,106px);font-weight:950;font-style:italic;line-height:.83;letter-spacing:-.095em;padding-right:.14em}h1 span{color:var(--lime)}.intro p{margin:8px 0 0;color:var(--muted);font-size:14px}.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.quiet{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:8px 10px;font-size:12px;white-space:nowrap}.setup{display:flex;align-items:center;gap:6px}.setup select{background:#191c17;color:var(--paper);border:1px solid #565f46;border-radius:4px;padding:3px}.setup select:focus-visible{outline:2px solid var(--lime)}.setup select:disabled{opacity:.65}.quiet:hover,.course:hover{border-color:var(--lime)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}.stage,.rail{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.stage-head{display:flex;justify-content:space-between;padding:10px 14px;color:var(--muted);gap:8px}.stage-head strong{color:var(--lime)}.view{position:relative;overflow:hidden;background:#c5c9a0;height:clamp(360px,72svh,830px)}canvas{width:100%;height:100%;display:block;touch-action:none}.hud{position:absolute;top:12px;inset-inline:12px;display:flex;gap:5px;pointer-events:none;color:var(--paper);font-variant-numeric:tabular-nums}.hud div{background:#181d17ed;border-radius:4px;padding:7px 9px;min-width:70px}.hud small{display:block;font-size:9px}.hud strong{display:block;font:800 clamp(12px,2vw,20px) ui-monospace,monospace;margin-top:3px}.hud div:last-child{margin-left:auto;text-align:right}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:54px 12px 12px;background:#14181436}.overlay[hidden]{display:none}.card{background:#191e17f5;border:1px solid #555d42;border-radius:8px;text-align:center;padding:clamp(11px,2vw,25px);max-width:95%;width:330px;box-shadow:0 12px 40px #12170c44}.card h2{margin:4px 0 5px;font-weight:950;font-style:italic;font-size:clamp(23px,4.3vw,45px);line-height:1;letter-spacing:-.065em}.card p{margin:8px 0 12px;font-size:13px;color:var(--muted)}.action{border:0;background:var(--lime);color:#191f10;font-weight:900;border-radius:4px;padding:9px 18px}.action:hover{background:#f3ffbf}.progress{height:5px;background:#353b31}.progress div{height:100%;background:var(--lime);width:0}.stage-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:39px;padding:5px 12px;font-size:12px;color:var(--muted)}.stage-foot strong{color:var(--paper)}.rail{padding:14px}.rail h2{font-size:16px;margin:0 0 10px}.courses{display:grid;gap:8px}.course{width:100%;text-align:left;border:1px solid var(--line);background:#191c17;border-radius:6px;padding:9px 10px}.course[aria-pressed=true]{border-color:var(--lime);background:#2e3621}.course strong{display:block;margin:3px 0;font-size:14px}.course small{display:block;color:var(--muted);font-size:9px}.course small:first-child{color:var(--lime)}.tips{border-top:1px solid var(--line);margin-top:13px;padding-top:10px}.tips h2{margin-bottom:7px}.tips p{font-size:12px;color:var(--muted);margin:5px 0}.tips b{color:var(--paper)}.touch{display:none;justify-content:space-between;gap:8px;padding:7px}.touch div{display:flex;gap:5px}.touch button{background:#343b2a;border:1px solid #566043;border-radius:5px;padding:9px;touch-action:none;font-weight:700}.touch button.pressed{background:var(--lime);color:var(--ink)}.bottom{padding:13px 0 22px;color:var(--muted);font-size:12px}
+@media(pointer:coarse){.touch{display:flex}}@media(max-width:830px){.layout{grid-template-columns:1fr}.courses{grid-template-columns:repeat(3,1fr)}.tips{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.intro{padding-top:21px}.rail{padding:10px}.rail h2{margin-bottom:6px}}@media(max-width:480px){.courses{grid-template-columns:repeat(2,minmax(0,1fr))}header{height:46px}.intro{display:block}.tools{justify-content:flex-start;margin-top:9px}.view{height:clamp(300px,60svh,560px)}.stage-head,.stage-foot{padding-inline:8px}.hud{inset-inline:6px;top:6px}.hud div{min-width:0;padding:6px}.course{padding:6px}.course strong{font-size:12px}.touch button{padding:7px;font-size:12px}}
+.pedals{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;pointer-events:none}
+.pedals output{position:relative;overflow:hidden;min-width:86px;padding:6px 8px 8px;background:#181d17ed;border-radius:4px;color:var(--muted);font:700 11px ui-monospace,monospace}
+.pedals output[data-active=true]{color:var(--paper)}
+.pedals output::after{content:"";position:absolute;left:0;bottom:0;width:var(--amount,0%);height:3px;background:var(--lime)}
+.pedals #brakeMeter::after{background:#ff937b}
+.leaderboard{border-top:1px solid var(--line);padding:12px 14px}
+.leaderboard h2{font-size:16px;margin:0}.leaderboard p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.leaderboard ol{columns:2;column-gap:26px;margin:8px 0 0;padding-left:22px;color:var(--muted);font:700 13px ui-monospace,monospace}
+.leaderboard li{break-inside:avoid;padding:4px 0}.leaderboard time{color:var(--paper);font-variant-numeric:tabular-nums}
+.touch,.touch button,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch{flex-wrap:wrap}.touch [hidden]{display:none}.touch button{min-height:40px}
+@media(max-width:480px){.pedals{left:6px;bottom:6px}.pedals output{min-width:76px;font-size:10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><div class="brand">DIRT<span>BIKE</span></div><div class="tag">Off-road time trials</div></header>
 <main>
-<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Super Soft gives the biggest rebound. Super Hard has the least travel and needs the most precise landings."><option value="superSoft">Super Soft</option><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option><option value="superHard">Super Hard</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
+<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Super Soft gives the biggest rebound. Super Hard has the least travel and needs the most precise landings."><option value="superSoft">Super Soft</option><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option><option value="superHard">Super Hard</option></select></label><label class="quiet setup">Transmission <select id="transmission"><option value="automatic">Automatic</option><option value="manual">Manual</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
 <div class="layout">
 <section class="stage" aria-label="Race">
 <div class="stage-head"><strong id="trackName"></strong><span id="trackDistance"></span></div>
 <div class="view"><canvas id="game" aria-label="Side-scrolling dirt bike course"></canvas>
-<div class="hud"><div><small>Time</small><strong id="time">0:00.00</strong></div><div><small>Best</small><strong id="best">—</strong></div><div><small>Speed</small><strong id="speed">0 km/h</strong></div></div>
+<div class="hud"><div><small>Time</small><strong id="time">0:00.00</strong></div><div><small>Best</small><strong id="best">—</strong></div><div><small>Gear</small><strong id="gear">1</strong></div><div><small>Speed</small><strong id="speed">0 km/h</strong></div></div>
+<div class="pedals"><output id="gasMeter" aria-live="off">Throttle 0%</output><output id="brakeMeter" aria-live="off">Brake 0%</output></div>
 <div class="overlay" id="overlay"><div class="card"><div class="label" id="overlayLabel">Time trial</div><h2 id="overlayTitle">Ready to ride?</h2><p id="overlayText"></p><button class="action" id="action">Start ride</button></div></div></div>
 <div class="progress" aria-hidden="true"><div id="progress"></div></div>
-<div class="touch" aria-label="Touch controls"><div><button data-input="left">← Lean</button><button data-input="right">Lean →</button></div><div><button data-input="brake">Brake</button><button data-input="gas">Throttle</button></div></div>
+<div class="touch" aria-label="Touch controls"><div><button data-input="left">← Lean</button><button data-input="right">Lean →</button></div><div><button data-input="brake">Brake</button><button data-input="gas">Throttle</button></div><div id="touchGears" hidden><button data-shift="-1">Gear −</button><button data-shift="1">Gear +</button></div></div>
 <div class="stage-foot"><span id="status" role="status">Ready</span><div><button class="quiet" id="pause" disabled>Pause</button> <button class="quiet" id="restart" disabled>Restart</button></div></div>
+<section class="leaderboard" aria-labelledby="leaderboardTitle">
+<h2 id="leaderboardTitle">Top 10 times</h2><p id="scoreCourse"></p><ol id="scores"></ol>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
+</section>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
 </div>
 </main>
-<footer class="bottom">Best times and ghost rides are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
+<footer class="bottom">Top times and best-run ghosts are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
 </div>
 <script>
 'use strict';
@@ -60,6 +76,8 @@ const suspension = {
   }
 };
 const boostLimit = 40;
+const gearSpeeds = [8, 15, 22, 29, 40];
+const scoreLimit = 10;
 const startX = 9;
 const wheelRadius = .47;
 const axleHeight = x => ground(x) + wheelRadius / Math.cos(slope(x));
@@ -94,7 +112,9 @@ function loadRecords() {
           || item.samples.length !== Math.floor(item.time * sampleRate) + 1
           || !item.samples.every(sample => sample === null ||
             (Array.isArray(sample) && sample.length === 3 && sample.every(Number.isFinite)))) return null;
-      return item;
+      const times = Array.isArray(item.times) ? item.times.filter(time => Number.isFinite(time) && time >= item.time) : [];
+      if (!times.includes(item.time)) times.push(item.time);
+      return { ...item, times: times.sort((a, b) => a - b).slice(0, scoreLimit) };
     });
   } catch {
     return tracks.map(() => null);
@@ -112,6 +132,7 @@ let bike;
 let runSamples;
 let state = 'ready';
 let mode = 'keyboard';
+let transmission = 'automatic';
 let showGhost = true;
 let sound = null;
 let muted = true;
@@ -148,7 +169,7 @@ function ground(x) {
 }
 function slope(x) { return Math.atan2(ground(x + 1.25) - ground(x - 1.25), 2.5); }
 function makeBike(x) {
-  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false };
+  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
 }
 function clearInputs() {
   keys.clear();
@@ -172,12 +193,26 @@ function refreshButtons() {
   el('pause').textContent = state === 'paused' ? 'Resume' : 'Pause';
   el('restart').disabled = state === 'ready';
   el('spring').disabled = state === 'running' || state === 'paused';
+  el('transmission').disabled = el('spring').disabled;
 }
 function refreshCourses() {
   el('courses').querySelectorAll('button').forEach((button, i) => {
     button.setAttribute('aria-pressed', String(i === index));
     button.lastElementChild.textContent = records[i] ? 'Best ' + timeText(records[i].time) : 'No time yet';
   });
+}
+function refreshLeaderboard() {
+  const times = records[index]?.times ?? [];
+  el('scoreCourse').textContent = times.length ? track.name : track.name + ' · No times yet';
+  const rows = times.map(seconds => {
+    const row = document.createElement('li');
+    const time = document.createElement('time');
+    time.textContent = timeText(seconds);
+    time.dateTime = 'PT' + seconds.toFixed(2) + 'S';
+    row.append(time);
+    return row;
+  });
+  el('scores').replaceChildren(...rows);
 }
 function selectCourse(i) {
   stopCallout();
@@ -194,6 +229,7 @@ function selectCourse(i) {
   showOverlay('Time trial', 'Ready to ride?', track.description, 'Start ride', startRun);
   say('Ready');
   refreshCourses();
+  refreshLeaderboard();
   refreshButtons();
   updateHud();
 }
@@ -238,6 +274,7 @@ function pauseRun() {
   if (state !== 'running') return;
   clearInputs();
   state = 'paused';
+  updateHud();
   stopCallout();
   showOverlay('Time trial', 'Paused', 'The race clock is stopped.', 'Resume ride', resumeRun);
   refreshButtons();
@@ -252,8 +289,10 @@ function finish() {
   const previousBest = records[index];
   const record = !previousBest || elapsed < previousBest.time;
   let stored = true;
-  if (record) {
-    records[index] = { time: elapsed, samples: runSamples };
+  const times = previousBest?.times ?? [];
+  if (times.length < scoreLimit || elapsed < times.at(-1)) {
+    const best = record ? { time: elapsed, samples: runSamples } : previousBest;
+    records[index] = { ...best, times: [...times, elapsed].sort((a, b) => a - b).slice(0, scoreLimit) };
     try { localStorage.setItem('dirt-bike-records-v1', JSON.stringify(records)); }
     catch { stored = false; }
   }
@@ -261,6 +300,7 @@ function finish() {
   stopCallout();
   clearInputs();
   refreshCourses();
+  refreshLeaderboard();
   refreshButtons();
   const title = record ? 'Personal best!' : 'Ride complete';
   showOverlay(track.name, title, timeText(elapsed) + (stored ? '' : ' · Saved for this session'), 'Ride again', startRun);
@@ -305,6 +345,7 @@ function startFlight() {
   bike.takeoffAngle = bike.angle;
   bike.airtime = bike.rotation = 0;
   bike.jumpCallout = false;
+  bike.announcedFlips = 0;
   bike.valleyCompression = 0;
   bike.downhillAt = -Infinity;
 }
@@ -327,6 +368,11 @@ function turnInAir(lean, dt) {
   if (!bike.jumpCallout && (bike.airtime >= .58 || Math.abs(bike.rotation) >= Math.PI * .65)) {
     bike.jumpCallout = true;
     playCallout('Woah!');
+  }
+  const flipPass = Math.floor((Math.abs(bike.rotation) + twoPi - Math.PI * .65) / twoPi);
+  if (flipPass > 1 && flipPass > bike.announcedFlips) {
+    bike.announcedFlips = flipPass;
+    playCallout('Woah!', .42);
   }
 }
 function land(pitch, groundSpeed) {
@@ -374,6 +420,11 @@ function valleyRebound(pitch, dt) {
   const leavingDip = elapsed - bike.downhillAt < 1.35 && pitch > .06 && bike.vx > 13;
   return unloading && leavingDip && compression > .087 ? compression * spring.valleyPop : 0;
 }
+function shiftGear(direction) {
+  if (state !== 'running' || transmission !== 'manual') return;
+  bike.gear = clamp(bike.gear + direction, 0, gearSpeeds.length - 1);
+  updateHud();
+}
 function ride(dt) {
   const control = inputs();
   elapsed += dt;
@@ -381,8 +432,15 @@ function ride(dt) {
   const oldSlope = slope(bike.x);
   // Taper engine thrust at speed. Gravity can still accelerate the bike downhill.
   const highSpeed = clamp((40 - bike.vx) / 14, 0, 1);
+  if (transmission === 'automatic' && wasGrounded) {
+    while (bike.gear < gearSpeeds.length - 1 && bike.vx >= gearSpeeds[bike.gear]) bike.gear++;
+    while (bike.gear > 0 && bike.vx < gearSpeeds[bike.gear - 1] - 2.5) bike.gear--;
+  }
+  const lugging = Math.max(0, (gearSpeeds[bike.gear - 1] ?? 0) - 3 - bike.vx);
+  const overRev = Math.max(0, bike.vx - gearSpeeds[bike.gear] - 2);
+  const drive = clamp(1 - lugging * .08 - overRev * .12, .08, 1);
   const acceleration = wasGrounded
-    ? 24 * control.gas * highSpeed - 28 * control.brake - 17 * Math.sin(oldSlope) - 1.6 - bike.vx * .22
+    ? 24 * control.gas * highSpeed * drive - 28 * control.brake - 17 * Math.sin(oldSlope) - 1.6 - bike.vx * .22
     : 2.4 * control.gas * highSpeed - .2 - bike.vx * .15;
   bike.vx = clamp(bike.vx + acceleration * dt, 0, boostLimit);
   bike.x += bike.vx * dt;
@@ -644,7 +702,7 @@ function ghostAt(time) {
   return [mix(frame[0], next[0], t), mix(frame[1], next[1], t), frame[2] + angleDiff(next[2], frame[2]) * t];
 }
 function draw() {
-  const zoom = Math.min(height / 25, width / 29);
+  const zoom = Math.min(height / 25, width / clamp(width / 20, 29, 52));
   const cameraX = bike.x - width * .26 / zoom;
   const px = x => (x - cameraX) * zoom;
   const py = y => height * .68 - (y - cameraY) * zoom;
@@ -683,6 +741,18 @@ function updateHud() {
   el('time').textContent = timeText(elapsed);
   el('best').textContent = records[index] ? timeText(records[index].time) : '—';
   el('speed').textContent = Math.round(bike.vx * 3.6) + ' km/h';
+  el('gear').textContent = bike.gear + 1;
+  const control = state === 'running' ? inputs() : { gas: 0, brake: 0 };
+  for (const [id, label, amount] of [['gasMeter', 'Throttle', control.gas], ['brakeMeter', 'Brake', control.brake]]) {
+    const meter = el(id);
+    const percent = Math.round(amount * 100);
+    const value = label + ' ' + percent + '%';
+    if (meter.textContent !== value) {
+      meter.textContent = value;
+      meter.style.setProperty('--amount', percent + '%');
+      meter.dataset.active = percent > 0;
+    }
+  }
   el('progress').style.width = (100 * clamp((bike.x - startX) / (finishX - startX), 0, 1)) + '%';
 }
 function setUpSound() {
@@ -727,8 +797,8 @@ function refreshSound() {
   el('sound').setAttribute('aria-pressed', String(!muted));
   el('sound').textContent = muted ? 'Sound off' : 'Sound on';
 }
-function playCallout(text) {
-  if (muted || !window.speechSynthesis || elapsed - lastCallout < .95) return;
+function playCallout(text, minimumGap = .95) {
+  if (muted || !window.speechSynthesis || elapsed - lastCallout < minimumGap) return;
   stopCallout();
   lastCallout = elapsed;
   const cue = new SpeechSynthesisUtterance(text === 'Woah!' ? 'Whoa!' : text);
@@ -752,7 +822,7 @@ function updateSound() {
   const now = sound.audio.currentTime;
   const running = !muted && state === 'running';
   const gas = running ? inputs().gas : 0;
-  sound.engine.frequency.setTargetAtTime(27 + bike.vx * 2.4 + gas * 22, now, .08);
+  sound.engine.frequency.setTargetAtTime(27 + clamp(bike.vx / gearSpeeds[bike.gear], 0, 1.3) * 76 + gas * 22, now, .08);
   sound.filter.frequency.setTargetAtTime(100 + gas * 175, now, .11);
   sound.volume.gain.setTargetAtTime(running ? .019 + gas * .024 : 0, now, .065);
 }
@@ -784,6 +854,8 @@ document.addEventListener('keydown', event => {
     keys.add(event.code);
   }
   if (event.repeat) return;
+  if (event.code === 'KeyC') shiftGear(1);
+  if (event.code === 'KeyZ') shiftGear(-1);
   if (event.code === 'KeyR' && state !== 'ready') startRun();
   if (event.code === 'KeyP' || (event.code === 'Escape' && state === 'running')) pauseRun();
 });
@@ -802,7 +874,10 @@ canvas.addEventListener('pointermove', event => {
   pointer.brake = Math.max(0, -vertical);
 });
 canvas.addEventListener('pointerleave', () => { pointer.x = pointer.gas = pointer.brake = 0; });
-document.querySelectorAll('.touch button').forEach(button => {
+document.querySelector('.touch').addEventListener('contextmenu', event => event.preventDefault());
+document.querySelectorAll('.touch [data-shift]').forEach(button =>
+  button.addEventListener('click', () => shiftGear(Number(button.dataset.shift))));
+document.querySelectorAll('.touch [data-input]').forEach(button => {
   button.addEventListener('pointerdown', event => {
     if (state !== 'running') return;
     event.preventDefault();
@@ -816,6 +891,13 @@ document.querySelectorAll('.touch button').forEach(button => {
   };
   ['pointerup','pointercancel','lostpointercapture'].forEach(type => button.addEventListener(type, release));
 });
+function refreshTransmission() {
+  transmission = el('transmission').value;
+  const manual = transmission === 'manual';
+  el('shiftHelp').hidden = !manual;
+  el('touchGears').hidden = !manual;
+}
+el('transmission').addEventListener('change', refreshTransmission);
 el('mode').addEventListener('click', () => {
   mode = mode === 'mouse' ? 'keyboard' : 'mouse';
   clearInputs();
@@ -845,6 +927,7 @@ tracks.forEach((course, i) => {
   button.addEventListener('click', () => { if (i !== index) selectCourse(i); });
   el('courses').append(button);
 });
+refreshTransmission();
 selectCourse(0);
 resize();
 new ResizeObserver(resize).observe(canvas);

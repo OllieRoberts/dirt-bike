@@ -12,13 +12,16 @@ Open `index.html` in a modern browser to play. The game runs offline with no dep
 | Brake | ↓ or S | Below the crosshair |
 | Lean back | ← or A | Left of the crosshair |
 | Lean forward | → or D | Right of the crosshair |
+| Shift up / down (Manual) | C / Z | C / Z |
 | Pause / resume | P | Pause / Resume button |
 | Restart | R | Restart button |
+
+Choose **Automatic** or **Manual** transmission before a ride. Manual starts in first gear and lets you shift with **C** and **Z** or the on-screen gear buttons. The HUD shows the current gear and how much throttle or brake you are applying.
 
 Choose from five suspension settings before starting. **Super Soft** gives the biggest bounce on landing and coming out of dips. **Soft** is bouncy, and **Medium** has a smaller rebound. **Firm** lands without bouncing. **Super Hard** barely compresses and needs the most precise landing angle.
 
 Hold lean back for a backflip or lean forward for a front flip. Release before touchdown so you can match the slope. Clean downhill landings turn some of your downward momentum into extra speed. Try Ironstone Mesa for long jumps. Turn on sound to hear the engine and spoken reactions.
 
-On a touchscreen, start the ride and use the on-screen throttle, brake and lean buttons. Crashes on Super Soft, Soft or Medium cost three seconds and send you back to the last checkpoint. Crashes on Firm or Super Hard end the run and offer a retry from the start line. Enable sound for an impact effect. Best times and ghosts are saved separately for each course in your browser. When racing a ghost, checkpoints show the time difference.
+On a touchscreen, start the ride and use the on-screen throttle, brake and lean buttons. Crashes on Super Soft, Soft or Medium cost three seconds and send you back to the last checkpoint. Crashes on Firm or Super Hard end the run and offer a retry from the start line. Enable sound for an impact effect. The ten fastest times and the best-run ghost are saved separately for each course in your browser. When racing a ghost, checkpoints show the time difference.
 
 For GitHub Pages, publish the root of the `main` branch. The entry point is `index.html`.
