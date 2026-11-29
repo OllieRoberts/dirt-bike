@@ -50,12 +50,12 @@ const tracks = [
     height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] }
 ];
 const suspension = {
-  soft: { bounce: .33, bottomOut: 29, recovery: 9, absorption: .09, landingAngle: 1.18 },
-  medium: { bounce: .12, bottomOut: 25, recovery: 12, absorption: .13, landingAngle: 1.05 },
-  firm: { bounce: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88 }
+  soft: { bounce: .56, reboundLimit: 12, bottomOut: 29, recovery: 9, absorption: .09, landingAngle: 1.18 },
+  medium: { bounce: .12, reboundLimit: 7, bottomOut: 25, recovery: 12, absorption: .13, landingAngle: 1.05 },
+  firm: { bounce: 0, reboundLimit: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88 }
 };
 const engineLimit = 30;
-const boostLimit = 36;
+const boostLimit = 40;
 const startX = 9;
 const wheelRadius = .47;
 const axleHeight = x => ground(x) + wheelRadius / Math.cos(slope(x));
@@ -331,23 +331,25 @@ function land(pitch, groundSpeed) {
   const hardImpact = impact > spring.bottomOut && mismatch > Math.min(.82, spring.landingAngle * .85);
   if (badAngle || hardImpact) return null;
   bike.compression = Math.min(.25, impact * spring.absorption * .09);
-  const rebound = Math.min(7, Math.max(0, impact - 4) * spring.bounce);
+  const rebound = Math.min(spring.reboundLimit, Math.max(0, impact - 4) * spring.bounce);
   const bounce = rebound >= .6 ? rebound : 0;
   if (bike.airtime < .14) return bounce;
 
   const clean = clamp(1 - mismatch / .72, 0, 1);
   const downhill = Math.max(0, -Math.sin(pitch));
-  const carry = Math.max(0, bike.vy * Math.sin(pitch)) * .28;
-  const gain = downhill > .12 && bike.vy < 0 ? Math.min(5.5, (carry + downhill * 2) * clean) : 0;
+  const carry = Math.max(0, bike.vy * Math.sin(pitch)) * .53;
+  const gain = downhill > .12 && bike.vy < 0 ? Math.min(9, (carry + downhill * 4) * clean) : 0;
   const loss = Math.min(3, impact * spring.absorption * (1 - clean * .65));
-  bike.vx = clamp(bike.vx + gain - loss, 0, boostLimit);
+  const previousSpeed = bike.vx;
+  bike.vx = clamp(previousSpeed + gain - loss, 0, boostLimit);
+  const speedGain = bike.vx - previousSpeed;
   const turns = Math.round((bike.rotation - angleDiff(pitch, bike.takeoffAngle)) / twoPi);
   if (turns && mismatch < .75) {
     const trick = turns > 0 ? 'Backflip' : 'Front flip';
-    announce((Math.abs(turns) > 1 ? Math.abs(turns) + '× ' : '') + trick + ' landed' + (gain - loss > 1 ? ' · Downhill boost' : ''));
+    announce((Math.abs(turns) > 1 ? Math.abs(turns) + '× ' : '') + trick + ' landed' + (speedGain > 1 ? ' · Downhill boost' : ''));
     playCallout('Keep it up!');
-  } else if (gain - loss > 1) {
-    announce('Downhill boost · +' + Math.round((gain - loss) * 3.6) + ' km/h');
+  } else if (speedGain > 1) {
+    announce('Downhill boost · +' + Math.round(speedGain * 3.6) + ' km/h');
     playCallout('Keep it up!');
   }
   return bounce;
