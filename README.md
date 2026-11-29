@@ -15,7 +15,7 @@ Open `index.html` in a modern browser to play. The game runs offline with no dep
 | Pause / resume | P | Pause / Resume button |
 | Restart | R | Restart button |
 
-Choose **Soft**, **Medium** or **Firm** suspension before starting. Soft has the most bounce on touchdown. Medium gives a smaller rebound. Firm lands without bouncing and requires a more precise landing angle.
+Choose **Soft**, **Medium** or **Firm** suspension before starting. Soft has the most bounce on touchdown and can send you airborne as the suspension unloads out of a fast dip. Medium gives a smaller rebound. Firm lands without bouncing and requires a more precise landing angle.
 
 Hold lean back for a backflip or lean forward for a front flip. Release before touchdown so you can match the slope. Clean downhill landings turn some of your downward momentum into extra speed. Try Ironstone Mesa for long jumps. Turn on sound to hear the engine and spoken reactions.
 

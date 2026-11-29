@@ -14,7 +14,7 @@
 <div class="wrap">
 <header><div class="brand">DIRT<span>BIKE</span></div><div class="tag">Off-road time trials</div></header>
 <main>
-<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Soft bounces on landing, Medium settles faster, Firm stays planted and restarts after a crash."><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
+<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Soft rebounds over valleys and on landing, Medium settles faster, Firm stays planted and restarts after a crash."><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
 <div class="layout">
 <section class="stage" aria-label="Race">
 <div class="stage-head"><strong id="trackName"></strong><span id="trackDistance"></span></div>
@@ -25,7 +25,7 @@
 <div class="touch" aria-label="Touch controls"><div><button data-input="left">← Lean</button><button data-input="right">Lean →</button></div><div><button data-input="brake">Brake</button><button data-input="gas">Throttle</button></div></div>
 <div class="stage-foot"><span id="status" role="status">Ready</span><div><button class="quiet" id="pause" disabled>Pause</button> <button class="quiet" id="restart" disabled>Restart</button></div></div>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. A crash costs 3 seconds on Soft or Medium. On Firm, retry from the start.</p></div></aside>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. On Soft, carry speed through dips to rebound uphill. A crash costs 3 seconds on Soft or Medium. On Firm, retry from the start.</p></div></aside>
 </div>
 </main>
 <footer class="bottom">Best times and ghost rides are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
@@ -50,11 +50,10 @@ const tracks = [
     height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] }
 ];
 const suspension = {
-  soft: { bounce: .56, reboundLimit: 12, bottomOut: 29, recovery: 9, absorption: .09, landingAngle: 1.18 },
-  medium: { bounce: .12, reboundLimit: 7, bottomOut: 25, recovery: 12, absorption: .13, landingAngle: 1.05 },
-  firm: { bounce: 0, reboundLimit: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88 }
+  soft: { bounce: .56, reboundLimit: 12, travel: .27, valleyPop: 46, bottomOut: 29, recovery: 9, absorption: .09, landingAngle: 1.18 },
+  medium: { bounce: .12, reboundLimit: 7, travel: .17, valleyPop: 0, bottomOut: 25, recovery: 12, absorption: .13, landingAngle: 1.05 },
+  firm: { bounce: 0, reboundLimit: 0, travel: .09, valleyPop: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88 }
 };
-const engineLimit = 30;
 const boostLimit = 40;
 const startX = 9;
 const wheelRadius = .47;
@@ -144,7 +143,7 @@ function ground(x) {
 }
 function slope(x) { return Math.atan2(ground(x + 1.25) - ground(x - 1.25), 2.5); }
 function makeBike(x) {
-  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, compression: 0, jumpCallout: false };
+  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false };
 }
 function clearInputs() {
   keys.clear();
@@ -301,6 +300,8 @@ function startFlight() {
   bike.takeoffAngle = bike.angle;
   bike.airtime = bike.rotation = 0;
   bike.jumpCallout = false;
+  bike.valleyCompression = 0;
+  bike.downhillAt = -Infinity;
 }
 function turnInAir(lean, dt) {
   const strongLean = Math.abs(lean) ** 2;
@@ -354,15 +355,31 @@ function land(pitch, groundSpeed) {
   }
   return bounce;
 }
+function valleyRebound(pitch, dt) {
+  if (pitch < -.13 && bike.vx > 12) bike.downhillAt = elapsed;
+
+  // An uphill bend pushes the wheels into the bike. Spreading the
+  // measurement across the wheelbase keeps small surface bumps out of it.
+  const curve = (Math.tan(slope(bike.x + 1.8)) - Math.tan(slope(bike.x - 1.8))) / 3.6;
+  const load = Math.max(0, curve * bike.vx * bike.vx);
+  const target = spring.travel * clamp((load - 8) / 55, 0, 1);
+  const compression = bike.valleyCompression;
+  bike.valleyCompression = mix(compression, target, 1 - Math.exp(-spring.recovery * dt));
+  const unloading = target < compression * .72;
+  const leavingDip = elapsed - bike.downhillAt < 1.35 && pitch > .06 && bike.vx > 13;
+  return unloading && leavingDip && compression > .087 ? compression * spring.valleyPop : 0;
+}
 function ride(dt) {
   const control = inputs();
   elapsed += dt;
   const wasGrounded = bike.grounded;
   const oldSlope = slope(bike.x);
-  const drive = wasGrounded ? (24 * control.gas - 28 * control.brake - 12 * Math.sin(oldSlope)) : 2.4 * control.gas;
-  const acceleration = drive - (wasGrounded ? 1.6 : .2) - bike.vx * .22;
-  const overrun = Math.max(0, bike.vx - engineLimit);
-  bike.vx = clamp(bike.vx + (acceleration - overrun * 3) * dt, 0, Math.max(engineLimit, bike.vx));
+  // Taper engine thrust at speed. Gravity can still accelerate the bike downhill.
+  const highSpeed = clamp((40 - bike.vx) / 14, 0, 1);
+  const acceleration = wasGrounded
+    ? 24 * control.gas * highSpeed - 28 * control.brake - 17 * Math.sin(oldSlope) - 1.6 - bike.vx * .22
+    : 2.4 * control.gas * highSpeed - .2 - bike.vx * .15;
+  bike.vx = clamp(bike.vx + acceleration * dt, 0, boostLimit);
   bike.x += bike.vx * dt;
   const pitch = slope(bike.x);
   const floor = axleHeight(bike.x);
@@ -385,10 +402,13 @@ function ride(dt) {
       if (state === 'running') saveSample();
       return;
     }
-    bike.vy = bike.vx * Math.tan(pitch) + bounce;
-    if (bounce > 0) {
+    const valleyPop = bounce > 0 ? 0 : valleyRebound(pitch, dt);
+    const rebound = bounce + valleyPop;
+    bike.vy = bike.vx * Math.tan(pitch) + rebound;
+    if (rebound > 0) {
       bike.spin *= .4;
       startFlight();
+      if (valleyPop > 0) announce('Suspension rebound');
     } else {
       bike.grounded = true;
       bike.angle += angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
@@ -634,7 +654,7 @@ function draw() {
   ctx.globalAlpha = 1;
   const ghost = showGhost && state === 'running' ? ghostAt(elapsed) : null;
   if (ghost) drawBike(px(ghost[0]), py(ghost[1]), ghost[2], zoom, true, ghost[0]);
-  drawBike(px(bike.x), py(bike.y), bike.angle, zoom, false, bike.x, bike.compression);
+  drawBike(px(bike.x), py(bike.y), bike.angle, zoom, false, bike.x, Math.max(bike.compression, bike.valleyCompression));
   if (mode === 'mouse' && state === 'running') {
     const centreX = width * .5;
     const centreY = height * .66;
