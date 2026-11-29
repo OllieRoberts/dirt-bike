@@ -15,10 +15,10 @@ Open `index.html` in a modern browser to play. The game runs offline with no dep
 | Pause / resume | P | Pause / Resume button |
 | Restart | R | Restart button |
 
-Choose **Soft**, **Medium** or **Firm** suspension before starting. Soft has the most bounce on touchdown and can send you airborne as the suspension unloads out of a fast dip. Medium gives a smaller rebound. Firm lands without bouncing and requires a more precise landing angle.
+Choose from five suspension settings before starting. **Super Soft** gives the biggest bounce on landing and coming out of dips. **Soft** is bouncy, and **Medium** has a smaller rebound. **Firm** lands without bouncing. **Super Hard** barely compresses and needs the most precise landing angle.
 
 Hold lean back for a backflip or lean forward for a front flip. Release before touchdown so you can match the slope. Clean downhill landings turn some of your downward momentum into extra speed. Try Ironstone Mesa for long jumps. Turn on sound to hear the engine and spoken reactions.
 
-On a touchscreen, start the ride and use the on-screen throttle, brake and lean buttons. Crashes on Soft or Medium cost three seconds and send you back to the last checkpoint. Crashes on Firm end the run and offer a retry from the start line. Enable sound for an impact effect. Best times and ghosts are saved separately for each course in your browser. When racing a ghost, checkpoints show the time difference.
+On a touchscreen, start the ride and use the on-screen throttle, brake and lean buttons. Crashes on Super Soft, Soft or Medium cost three seconds and send you back to the last checkpoint. Crashes on Firm or Super Hard end the run and offer a retry from the start line. Enable sound for an impact effect. Best times and ghosts are saved separately for each course in your browser. When racing a ghost, checkpoints show the time difference.
 
 For GitHub Pages, publish the root of the `main` branch. The entry point is `index.html`.

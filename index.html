@@ -14,7 +14,7 @@
 <div class="wrap">
 <header><div class="brand">DIRT<span>BIKE</span></div><div class="tag">Off-road time trials</div></header>
 <main>
-<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Soft rebounds over valleys and on landing, Medium settles faster, Firm stays planted and restarts after a crash."><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
+<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Super Soft gives the biggest rebound. Super Hard has the least travel and needs the most precise landings."><option value="superSoft">Super Soft</option><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option><option value="superHard">Super Hard</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
 <div class="layout">
 <section class="stage" aria-label="Race">
 <div class="stage-head"><strong id="trackName"></strong><span id="trackDistance"></span></div>
@@ -25,7 +25,7 @@
 <div class="touch" aria-label="Touch controls"><div><button data-input="left">← Lean</button><button data-input="right">Lean →</button></div><div><button data-input="brake">Brake</button><button data-input="gas">Throttle</button></div></div>
 <div class="stage-foot"><span id="status" role="status">Ready</span><div><button class="quiet" id="pause" disabled>Pause</button> <button class="quiet" id="restart" disabled>Restart</button></div></div>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. On Soft, carry speed through dips to rebound uphill. A crash costs 3 seconds on Soft or Medium. On Firm, retry from the start.</p></div></aside>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
 </div>
 </main>
 <footer class="bottom">Best times and ghost rides are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
@@ -50,9 +50,14 @@ const tracks = [
     height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] }
 ];
 const suspension = {
+  superSoft: { bounce: .76, reboundLimit: 16, travel: .36, valleyPop: 52, bottomOut: 34, recovery: 8.5, absorption: .07, landingAngle: 1.28 },
   soft: { bounce: .56, reboundLimit: 12, travel: .27, valleyPop: 46, bottomOut: 29, recovery: 9, absorption: .09, landingAngle: 1.18 },
   medium: { bounce: .12, reboundLimit: 7, travel: .17, valleyPop: 0, bottomOut: 25, recovery: 12, absorption: .13, landingAngle: 1.05 },
-  firm: { bounce: 0, reboundLimit: 0, travel: .09, valleyPop: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88 }
+  firm: { bounce: 0, reboundLimit: 0, travel: .09, valleyPop: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88, restartOnCrash: true },
+  superHard: {
+    bounce: 0, reboundLimit: 0, travel: .035, valleyPop: 0, bottomOut: 15, recovery: 24,
+    absorption: .21, landingAngle: .62, shortLandingAngle: .86, impactTravel: .04, restartOnCrash: true
+  }
 };
 const boostLimit = 40;
 const startX = 9;
@@ -264,12 +269,12 @@ function finish() {
 function crash() {
   stopCallout();
   playCrashSound();
-  if (spring === suspension.firm) {
+  if (spring.restartOnCrash) {
     state = 'crashed';
     bike.vx = 0;
     clearInputs();
     refreshButtons();
-    showOverlay(track.name, 'Crashed', 'Firm suspension · Retry from the start line.', 'Retry from start', startRun);
+    showOverlay(track.name, 'Crashed', 'Retry from the start line.', 'Retry from start', startRun);
     say('Crashed · Retry from the start line');
     updateHud();
     return;
@@ -327,11 +332,11 @@ function turnInAir(lean, dt) {
 function land(pitch, groundSpeed) {
   const mismatch = Math.abs(angleDiff(bike.angle, pitch));
   const impact = Math.max(0, groundSpeed - bike.vy);
-  const limit = bike.airtime > .22 ? spring.landingAngle : 1.30;
+  const limit = bike.airtime > .22 ? spring.landingAngle : (spring.shortLandingAngle ?? 1.30);
   const badAngle = (mismatch > limit && impact > 3) || (bike.airtime > .22 && mismatch > limit + .25);
   const hardImpact = impact > spring.bottomOut && mismatch > Math.min(.82, spring.landingAngle * .85);
   if (badAngle || hardImpact) return null;
-  bike.compression = Math.min(.25, impact * spring.absorption * .09);
+  bike.compression = Math.min(spring.impactTravel ?? .25, impact * spring.absorption * .09);
   const rebound = Math.min(spring.reboundLimit, Math.max(0, impact - 4) * spring.bounce);
   const bounce = rebound >= .6 ? rebound : 0;
   if (bike.airtime < .14) return bounce;
