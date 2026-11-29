@@ -43,7 +43,7 @@
 <details id="previousLayout" hidden><summary>Previous layout times</summary><div id="previousScores"></div></details>
 </section>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Aim for both wheels together, or touch the front wheel down first to sweep into a descent for a boost. Counter-lean to stop the spin after a rough bounce. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p id="shiftHelp" hidden><b>C</b> gear up · <b>Z</b> gear down</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Aim for both wheels together, or touch the front wheel down first to sweep into a descent for a boost. Counter-lean after a rough bounce. On steep uphill starts, lean forward or ease off the throttle to control a wheelie. On Super Soft or Soft, carry speed through dips to rebound uphill. On Firm or Super Hard, retry from the start line after a crash. Other settings use checkpoints with a 3-second penalty.</p></div></aside>
 </div>
 </main>
 <footer class="bottom">Top times and best-run ghosts are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
@@ -143,6 +143,7 @@ const suspension = {
 };
 const speedLimit = 50;
 const enginePower = 30;
+const hillLaunchPower = 24;
 const gearSpeeds = [8, 15, 22, 29, speedLimit];
 const scoreLimit = 10;
 const startX = 9;
@@ -253,7 +254,7 @@ function ground(x) {
 }
 function slope(x) { return Math.atan2(ground(x + 1.25) - ground(x - 1.25), 2.5); }
 function makeBike(x) {
-  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, landingSpin: 0, recoveringBounce: false, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
+  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true, airtime: 0, takeoffAngle: 0, rotation: 0, landingSpin: 0, recoveringBounce: false, wheelieLift: 0, wheelieSpin: 0, compression: 0, valleyCompression: 0, downhillAt: -Infinity, jumpCallout: false, announcedFlips: 0, gear: 0 };
 }
 function clearInputs() {
   keys.clear();
@@ -404,7 +405,7 @@ function finish() {
   showOverlay(track.name, title, timeText(elapsed) + (stored ? '' : ' · Saved for this session'), 'Ride again', startRun);
   say(title + ' ' + timeText(elapsed));
 }
-function crash() {
+function crash(reason = 'Crash') {
   stopCallout();
   playCrashSound();
   if (spring.restartOnCrash) {
@@ -412,8 +413,9 @@ function crash() {
     bike.vx = 0;
     clearInputs();
     refreshButtons();
-    showOverlay(track.name, 'Crashed', 'Retry from the start line.', 'Retry from start', startRun);
-    say('Crashed · Retry from the start line');
+    const title = reason === 'Crash' ? 'Crashed' : reason;
+    showOverlay(track.name, title, 'Retry from the start line.', 'Retry from start', startRun);
+    say(title + ' · Retry from the start line');
     updateHud();
     return;
   }
@@ -422,7 +424,7 @@ function crash() {
   riderLean = 0;
   cameraY = bike.y;
   dust = [];
-  announce('Crash · +3 s');
+  announce(reason + ' · +3 s');
 }
 function inputs() {
   const pressed = (name, ...codes) => codes.some(code => keys.has(code)) ||
@@ -442,6 +444,7 @@ function announce(message) {
 function startFlight(recoveringBounce = false) {
   bike.grounded = false;
   bike.recoveringBounce = recoveringBounce;
+  bike.wheelieLift = bike.wheelieSpin = 0;
   bike.takeoffAngle = bike.angle;
   bike.airtime = bike.rotation = 0;
   bike.jumpCallout = false;
@@ -531,6 +534,25 @@ function shiftGear(direction) {
   bike.gear = clamp(bike.gear + direction, 0, gearSpeeds.length - 1);
   updateHud();
 }
+function rearTyreSupport(x, angle) {
+  return axleHeight(x - halfWheelbase * Math.cos(angle)) + halfWheelbase * Math.sin(angle);
+}
+function balanceWheelie(pitch, drive, control, dt) {
+  const lifting = bike.wheelieLift > 0;
+  const grade = Math.sin(pitch);
+  if (!lifting && (grade < .50 || bike.vx > 7 || control.gas * drive < .75 ||
+    control.brake > .15 || control.lean < -.20)) return;
+
+  const uphill = clamp((grade - .12) / .42, 0, 1);
+  const wheelTorque = 21 * control.gas * drive * uphill * clamp((23 - bike.vx) / 16, .2, 1);
+  const forwardLean = Math.max(0, -control.lean);
+  const rearLean = Math.max(0, control.lean);
+  const restoring = 3.7 + (1 - control.gas) * 13 + control.brake * 16 + forwardLean * 29 - rearLean * 5;
+  bike.wheelieSpin = clamp((bike.wheelieSpin + (wheelTorque - restoring) * dt) * Math.exp(-1.25 * dt), -6, 6);
+  bike.wheelieLift = Math.max(0, bike.wheelieLift + bike.wheelieSpin * dt);
+  if (bike.wheelieLift === 0) bike.wheelieSpin = 0;
+  if (!lifting && bike.wheelieLift > 0) announce('Wheelie · Lean forward to balance');
+}
 function ride(dt) {
   const control = inputs();
   elapsed += dt;
@@ -551,8 +573,10 @@ function ride(dt) {
   const grade = Math.sin(oldSlope);
   // Steep climbs scrub speed gradually, so a fast run-up still matters.
   const climbLoad = Math.max(0, grade) ** 1.5 * (8 + bike.vx * .55);
+  const launch = clamp((grade - .32) / .30, 0, 1) * clamp((12 - bike.vx) / 10, 0, 1);
+  const groundPower = enginePower + hillLaunchPower * launch;
   const acceleration = wasGrounded
-    ? enginePower * control.gas * highSpeed * drive - 28 * control.brake - 17 * grade - climbLoad - 1.6 - bike.vx * .22
+    ? groundPower * control.gas * highSpeed * drive - 28 * control.brake - 17 * grade - climbLoad - 1.6 - bike.vx * .22
     : enginePower * .1 * control.gas * highSpeed - .2 - bike.vx * .15;
   bike.vx = clamp(bike.vx + acceleration * dt, 0, speedLimit);
   bike.x += bike.vx * dt;
@@ -563,7 +587,9 @@ function ride(dt) {
   const nextY = bike.y + bike.vy * dt - .5 * gravity * dt * dt;
   // Follow the bike's ballistic path when the trail falls away beneath it.
   const clearance = wasGrounded ? .00005 : 0;
-  let landingFloor = floor;
+  let landingFloor = wasGrounded && bike.wheelieLift > 0
+    ? rearTyreSupport(bike.x, pitch + bike.wheelieLift)
+    : floor;
   let contact = 0;
   if (!wasGrounded && bike.airtime > .09) {
     const offset = halfWheelbase * Math.cos(bike.angle);
@@ -587,7 +613,7 @@ function ride(dt) {
       if (state === 'running') saveSample();
       return;
     }
-    const valleyPop = bounce > 0 ? 0 : valleyRebound(pitch, dt);
+    const valleyPop = bounce > 0 || bike.wheelieLift > 0 ? 0 : valleyRebound(pitch, dt);
     const rebound = bounce + valleyPop;
     bike.vy = bike.vx * Math.tan(pitch) + rebound;
     if (rebound > 0) {
@@ -603,10 +629,22 @@ function ride(dt) {
       else if (valleyPop > 0) announce('Suspension rebound');
     } else {
       bike.grounded = true;
-      bike.angle += (bike.landingSpin + angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
-        spring.recovery) * dt;
+      if (wasGrounded) balanceWheelie(pitch, drive, control, dt);
+      if (bike.wheelieLift > 0) {
+        bike.angle = pitch + bike.wheelieLift;
+        bike.y = rearTyreSupport(bike.x, bike.angle);
+        bike.spin = bike.wheelieSpin + clamp((pitch - oldSlope) / dt, -2, 2);
+        if (bike.angle >= 1.72) {
+          crash('Flipped backwards');
+          if (state === 'running') saveSample();
+          return;
+        }
+      } else {
+        bike.angle += (bike.landingSpin + angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
+          spring.recovery) * dt;
+        bike.spin = clamp((pitch - oldSlope) / dt, -2, 2) + bike.landingSpin;
+      }
       bike.landingSpin *= Math.exp(-10 * dt);
-      bike.spin = clamp((pitch - oldSlope) / dt, -2, 2) + bike.landingSpin;
     }
     if (bike.vx > 5 && elapsed >= nextDust) {
       nextDust = elapsed + .035;
