@@ -845,18 +845,27 @@ function courseSigns(px, py, zoom) {
 function riderCounterLean(angle, airborne) {
   return airborne ? clamp(Math.sin(angle) * 1.65, -1, 1) : 0;
 }
+function wheelSupportHeight(x, angle, scale) {
+  const offset = halfWheelbase * Math.cos(angle) * scale;
+  const rise = halfWheelbase * Math.sin(angle) * scale;
+  const tyreHeight = position => ground(position) + wheelRadius * scale / Math.cos(slope(position));
+  return Math.max(tyreHeight(x + offset) - rise, tyreHeight(x - offset) + rise);
+}
 function drawBike(x, y, angle, zoom, ghost, distance, compression = 0, airborne = false) {
+  const spriteScale = 2;
+  // Preserve the visible tyres' clearance above the track at the larger size.
+  const lift = wheelSupportHeight(distance, angle, spriteScale) - wheelSupportHeight(distance, angle, 1);
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x, y - lift * zoom);
   ctx.rotate(-angle);
-  ctx.scale(zoom, zoom);
+  ctx.scale(zoom * spriteScale, zoom * spriteScale);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   const accent = ghost ? '#8ff4ff' : '#ebf57b';
   const light = ghost ? '#a0ebef' : '#f7edd1';
   const shadow = ghost ? '#213f42' : '#242623';
   if (ghost) ctx.globalAlpha = .53;
-  const wheelTurn = distance / wheelRadius;
+  const wheelTurn = distance / (wheelRadius * spriteScale);
   for (const wheel of [-halfWheelbase, halfWheelbase]) {
     circle(wheel, 0, wheelRadius, shadow);
     circle(wheel, 0, .335, '#55574b', light, .058);
