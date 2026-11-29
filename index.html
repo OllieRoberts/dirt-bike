@@ -439,8 +439,11 @@ function ride(dt) {
   const lugging = Math.max(0, (gearSpeeds[bike.gear - 1] ?? 0) - 3 - bike.vx);
   const overRev = Math.max(0, bike.vx - gearSpeeds[bike.gear] - 2);
   const drive = clamp(1 - lugging * .08 - overRev * .12, .08, 1);
+  const grade = Math.sin(oldSlope);
+  // Steep climbs scrub speed gradually, so a fast run-up still matters.
+  const climbLoad = Math.max(0, grade) ** 1.5 * (8 + bike.vx * .55);
   const acceleration = wasGrounded
-    ? 24 * control.gas * highSpeed * drive - 28 * control.brake - 17 * Math.sin(oldSlope) - 1.6 - bike.vx * .22
+    ? 24 * control.gas * highSpeed * drive - 28 * control.brake - 17 * grade - climbLoad - 1.6 - bike.vx * .22
     : 2.4 * control.gas * highSpeed - .2 - bike.vx * .15;
   bike.vx = clamp(bike.vx + acceleration * dt, 0, boostLimit);
   bike.x += bike.vx * dt;
