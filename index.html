@@ -14,7 +14,7 @@
 <div class="wrap">
 <header><div class="brand">DIRT<span>BIKE</span></div><div class="tag">Off-road time trials</div></header>
 <main>
-<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Soft absorbs bumps, Firm gives more rebound. Set before starting."><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
+<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><label class="quiet setup">Suspension <select id="spring" title="Soft bounces on landing, Medium settles faster, Firm stays planted and restarts after a crash."><option value="soft">Soft</option><option value="medium" selected>Medium</option><option value="firm">Firm</option></select></label><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
 <div class="layout">
 <section class="stage" aria-label="Race">
 <div class="stage-head"><strong id="trackName"></strong><span id="trackDistance"></span></div>
@@ -25,10 +25,10 @@
 <div class="touch" aria-label="Touch controls"><div><button data-input="left">← Lean</button><button data-input="right">Lean →</button></div><div><button data-input="brake">Brake</button><button data-input="gas">Throttle</button></div></div>
 <div class="stage-foot"><span id="status" role="status">Ready</span><div><button class="quiet" id="pause" disabled>Pause</button> <button class="quiet" id="restart" disabled>Restart</button></div></div>
 </section>
-<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. Crashes add 3 seconds.</p></div></aside>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Hold lean in the air to flip. Release it before touchdown to line up with the hill. Clean downhill landings carry extra speed. A crash costs 3 seconds on Soft or Medium. On Firm, retry from the start.</p></div></aside>
 </div>
 </main>
-<footer class="bottom">Best times and ghost rides are saved in this browser. Turn on sound for the engine and spoken jump reactions.</footer>
+<footer class="bottom">Best times and ghost rides are saved in this browser. Turn on sound for the engine, crash effects and spoken jump reactions.</footer>
 </div>
 <script>
 'use strict';
@@ -50,9 +50,9 @@ const tracks = [
     height: [0,0,0,0,1,2,9,15,3,-5,-5,-5,-4,0,2,5,18,20,7,-4,-4,-3,-3,0,2,5,16,23,11,-4,-4,-4,-4,0,5,13,16,3,0,0,0,0] }
 ];
 const suspension = {
-  soft: { rebound: .15, bottomOut: 21, recovery: 9, absorption: .09 },
-  medium: { rebound: .85, bottomOut: 25, recovery: 12, absorption: .13 },
-  firm: { rebound: 1.6, bottomOut: 29, recovery: 16, absorption: .19 }
+  soft: { bounce: .33, bottomOut: 29, recovery: 9, absorption: .09, landingAngle: 1.18 },
+  medium: { bounce: .12, bottomOut: 25, recovery: 12, absorption: .13, landingAngle: 1.05 },
+  firm: { bounce: 0, bottomOut: 21, recovery: 16, absorption: .16, landingAngle: .88 }
 };
 const engineLimit = 30;
 const boostLimit = 36;
@@ -61,6 +61,7 @@ const wheelRadius = .47;
 const axleHeight = x => ground(x) + wheelRadius / Math.cos(slope(x));
 const step = 1 / 120;
 const sampleRate = 15;
+const gravity = 31;
 const penaltyTime = 3;
 const twoPi = Math.PI * 2;
 const el = id => document.getElementById(id);
@@ -262,11 +263,22 @@ function finish() {
   say(title + ' ' + timeText(elapsed));
 }
 function crash() {
+  stopCallout();
+  playCrashSound();
+  if (spring === suspension.firm) {
+    state = 'crashed';
+    bike.vx = 0;
+    clearInputs();
+    refreshButtons();
+    showOverlay(track.name, 'Crashed', 'Firm suspension · Retry from the start line.', 'Retry from start', startRun);
+    say('Crashed · Retry from the start line');
+    updateHud();
+    return;
+  }
   elapsed += penaltyTime;
   bike = makeBike(checkpoint);
   cameraY = bike.y;
   dust = [];
-  stopCallout();
   announce('Crash · +3 s');
 }
 function inputs() {
@@ -283,6 +295,12 @@ function announce(message) {
   notice = message;
   noticeUntil = elapsed + 2;
   say(message);
+}
+function startFlight() {
+  bike.grounded = false;
+  bike.takeoffAngle = bike.angle;
+  bike.airtime = bike.rotation = 0;
+  bike.jumpCallout = false;
 }
 function turnInAir(lean, dt) {
   const strongLean = Math.abs(lean) ** 2;
@@ -308,18 +326,20 @@ function turnInAir(lean, dt) {
 function land(pitch, groundSpeed) {
   const mismatch = Math.abs(angleDiff(bike.angle, pitch));
   const impact = Math.max(0, groundSpeed - bike.vy);
-  const limit = bike.airtime > .28 ? 1.05 : 1.30;
-  const badAngle = (mismatch > limit && impact > 3) || (bike.airtime > .28 && mismatch > 1.35);
-  const hardImpact = impact > spring.bottomOut && mismatch > .82;
-  if (badAngle || hardImpact) return false;
+  const limit = bike.airtime > .22 ? spring.landingAngle : 1.30;
+  const badAngle = (mismatch > limit && impact > 3) || (bike.airtime > .22 && mismatch > limit + .25);
+  const hardImpact = impact > spring.bottomOut && mismatch > Math.min(.82, spring.landingAngle * .85);
+  if (badAngle || hardImpact) return null;
   bike.compression = Math.min(.25, impact * spring.absorption * .09);
-  if (bike.airtime < .14) return true;
+  const rebound = Math.min(7, Math.max(0, impact - 4) * spring.bounce);
+  const bounce = rebound >= .6 ? rebound : 0;
+  if (bike.airtime < .14) return bounce;
 
   const clean = clamp(1 - mismatch / .72, 0, 1);
   const downhill = Math.max(0, -Math.sin(pitch));
   const carry = Math.max(0, bike.vy * Math.sin(pitch)) * .28;
   const gain = downhill > .12 && bike.vy < 0 ? Math.min(5.5, (carry + downhill * 2) * clean) : 0;
-  const loss = Math.min(3, impact * spring.absorption * (1 - clean * .45));
+  const loss = Math.min(3, impact * spring.absorption * (1 - clean * .65));
   bike.vx = clamp(bike.vx + gain - loss, 0, boostLimit);
   const turns = Math.round((bike.rotation - angleDiff(pitch, bike.takeoffAngle)) / twoPi);
   if (turns && mismatch < .75) {
@@ -330,7 +350,7 @@ function land(pitch, groundSpeed) {
     announce('Downhill boost · +' + Math.round((gain - loss) * 3.6) + ' km/h');
     playCallout('Keep it up!');
   }
-  return true;
+  return bounce;
 }
 function ride(dt) {
   const control = inputs();
@@ -346,33 +366,33 @@ function ride(dt) {
   const floor = axleHeight(bike.x);
   const groundSpeed = bike.vx * Math.tan(pitch);
   if (wasGrounded) bike.vy = bike.vx * Math.tan(oldSlope);
-  const gravity = 31;
   const nextY = bike.y + bike.vy * dt - .5 * gravity * dt * dt;
-  const clearance = wasGrounded ? .0013 : 0;
+  // Follow the bike's ballistic path when the trail falls away beneath it.
+  const clearance = wasGrounded ? .00005 : 0;
   bike.compression *= Math.exp(-spring.recovery * dt);
   if (nextY > floor + clearance) {
     bike.y = nextY;
     bike.vy -= gravity * dt;
-    if (wasGrounded) {
-      bike.takeoffAngle = bike.angle;
-      bike.airtime = bike.rotation = 0;
-      bike.jumpCallout = false;
-      if (bike.vy > 2) bike.vy += spring.rebound * clamp(bike.vx / engineLimit, 0, 1);
-    }
-    bike.grounded = false;
+    if (wasGrounded) startFlight();
     turnInAir(control.lean, dt);
   } else {
-    if (!wasGrounded && !land(pitch, groundSpeed)) {
+    bike.y = floor;
+    const bounce = wasGrounded ? 0 : land(pitch, groundSpeed);
+    if (bounce === null) {
       crash();
-      saveSample();
+      if (state === 'running') saveSample();
       return;
     }
-    bike.y = floor;
-    bike.vy = bike.vx * Math.tan(pitch);
-    bike.grounded = true;
-    bike.angle += angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
-      Math.min(1, spring.recovery * dt);
-    bike.spin = clamp((pitch - oldSlope) / dt, -2, 2);
+    bike.vy = bike.vx * Math.tan(pitch) + bounce;
+    if (bounce > 0) {
+      bike.spin *= .4;
+      startFlight();
+    } else {
+      bike.grounded = true;
+      bike.angle += angleDiff(pitch + control.lean * (bike.vx > 3 ? .63 : .27), bike.angle) *
+        Math.min(1, spring.recovery * dt);
+      bike.spin = clamp((pitch - oldSlope) / dt, -2, 2);
+    }
     if (bike.vx > 5 && elapsed >= nextDust) {
       nextDust = elapsed + .035;
       dust.push({ x: bike.x - 1.1, y: bike.y - .3, life: .38, seed: random(elapsed) });
@@ -655,6 +675,26 @@ function setUpSound() {
     }
     if (sound.audio.state === 'suspended') sound.audio.resume().catch(() => {});
   } catch { muted = true; refreshSound(); }
+}
+function playCrashSound() {
+  if (muted || !sound || sound.audio.state !== 'running') return;
+  const { audio } = sound;
+  const now = audio.currentTime;
+  const duration = .38;
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / audio.sampleRate;
+    samples[i] = (Math.random() * 2 - 1) * .64 * Math.exp(-t * 12) +
+      Math.sin(twoPi * (85 * t - 72 * t * t)) * .42 * Math.exp(-t * 23);
+  }
+  const impact = audio.createBufferSource();
+  const tone = audio.createBiquadFilter();
+  impact.buffer = buffer;
+  tone.frequency.setValueAtTime(1650, now);
+  tone.frequency.exponentialRampToValueAtTime(180, now + duration);
+  impact.connect(tone).connect(audio.destination);
+  impact.start(now);
 }
 function refreshSound() {
   el('sound').setAttribute('aria-pressed', String(!muted));
