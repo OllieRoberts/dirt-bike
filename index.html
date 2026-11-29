@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151815">
+<title>Dirt Bike | Off-road time trials</title>
+<style>
+:root{color-scheme:dark;--ink:#151815;--panel:#20241e;--line:#353b31;--paper:#f7f0d9;--muted:#b5b6a3;--lime:#e1f481}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:15px system-ui,sans-serif}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2px solid var(--lime);outline-offset:4px}button:disabled{opacity:.5;cursor:default}.wrap{max-width:1420px;margin:auto;padding:0 clamp(14px,4vw,64px)}header{height:65px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-weight:950;font-style:italic;letter-spacing:-.05em;font-size:24px}.brand span{color:var(--lime)}.tag,.label,.course small,.key,.hud small,.stage-head,.sector{font:700 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em}.tag,.label,.hud small,.sector{color:var(--muted)}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:27px 0 19px}h1{margin:0;font-size:clamp(45px,7.4vw,106px);font-weight:950;font-style:italic;line-height:.83;letter-spacing:-.095em;padding-right:.14em}h1 span{color:var(--lime)}.intro p{margin:8px 0 0;color:var(--muted);font-size:14px}.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.quiet{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:8px 10px;font-size:12px;white-space:nowrap}.quiet:hover,.course:hover{border-color:var(--lime)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}.stage,.rail{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.stage-head{display:flex;justify-content:space-between;padding:10px 14px;color:var(--muted);gap:8px}.stage-head strong{color:var(--lime)}.view{position:relative;overflow:hidden;background:#c5c9a0;aspect-ratio:2.16;min-height:245px}canvas{width:100%;height:100%;display:block;touch-action:none}.hud{position:absolute;top:12px;inset-inline:12px;display:flex;gap:5px;pointer-events:none;color:var(--paper);font-variant-numeric:tabular-nums}.hud div{background:#181d17ed;border-radius:4px;padding:7px 9px;min-width:70px}.hud small{display:block;font-size:9px}.hud strong{display:block;font:800 clamp(12px,2vw,20px) ui-monospace,monospace;margin-top:3px}.hud div:last-child{margin-left:auto;text-align:right}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:54px 12px 12px;background:#14181436}.overlay[hidden]{display:none}.card{background:#191e17f5;border:1px solid #555d42;border-radius:8px;text-align:center;padding:clamp(11px,2vw,25px);max-width:95%;width:330px;box-shadow:0 12px 40px #12170c44}.card h2{margin:4px 0 5px;font-weight:950;font-style:italic;font-size:clamp(23px,4.3vw,45px);line-height:1;letter-spacing:-.065em}.card p{margin:8px 0 12px;font-size:13px;color:var(--muted)}.action{border:0;background:var(--lime);color:#191f10;font-weight:900;border-radius:4px;padding:9px 18px}.action:hover{background:#f3ffbf}.progress{height:5px;background:#353b31}.progress div{height:100%;background:var(--lime);width:0}.stage-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:39px;padding:5px 12px;font-size:12px;color:var(--muted)}.stage-foot strong{color:var(--paper)}.rail{padding:14px}.rail h2{font-size:16px;margin:0 0 10px}.courses{display:grid;gap:8px}.course{width:100%;text-align:left;border:1px solid var(--line);background:#191c17;border-radius:6px;padding:9px 10px}.course[aria-pressed=true]{border-color:var(--lime);background:#2e3621}.course strong{display:block;margin:3px 0;font-size:14px}.course small{display:block;color:var(--muted);font-size:9px}.course small:first-child{color:var(--lime)}.tips{border-top:1px solid var(--line);margin-top:13px;padding-top:10px}.tips h2{margin-bottom:7px}.tips p{font-size:12px;color:var(--muted);margin:5px 0}.tips b{color:var(--paper)}.touch{display:none;justify-content:space-between;gap:8px;padding:7px}.touch div{display:flex;gap:5px}.touch button{background:#343b2a;border:1px solid #566043;border-radius:5px;padding:9px;touch-action:none;font-weight:700}.touch button.pressed{background:var(--lime);color:var(--ink)}.bottom{padding:13px 0 22px;color:var(--muted);font-size:12px}
+@media(pointer:coarse){.touch{display:flex}}@media(max-width:830px){.layout{grid-template-columns:1fr}.courses{grid-template-columns:repeat(3,1fr)}.tips{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.intro{padding-top:21px}.rail{padding:10px}.rail h2{margin-bottom:6px}}@media(max-width:480px){header{height:46px}.intro{display:block}.tools{justify-content:flex-start;margin-top:9px}.view{min-height:230px}.stage-head,.stage-foot{padding-inline:8px}.hud{inset-inline:6px;top:6px}.hud div{min-width:0;padding:6px}.course{padding:6px}.course strong{font-size:12px}.touch button{padding:7px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">DIRT<span>BIKE</span></div><div class="tag">Off-road time trials</div></header>
+<main>
+<section class="intro"><div><h1>DIRT <span>BIKE</span></h1><p>Climb the hills, land the jumps and beat your best run.</p></div><div class="tools"><button class="quiet" id="mode">Control: Keyboard</button><button class="quiet" id="ghost" aria-pressed="true">Ghost on</button><button class="quiet" id="sound" aria-pressed="false">Sound off</button></div></section>
+<div class="layout">
+<section class="stage" aria-label="Race">
+<div class="stage-head"><strong id="trackName"></strong><span id="trackDistance"></span></div>
+<div class="view"><canvas id="game" aria-label="Side-scrolling dirt bike course"></canvas>
+<div class="hud"><div><small>Time</small><strong id="time">0:00.00</strong></div><div><small>Best</small><strong id="best">—</strong></div><div><small>Speed</small><strong id="speed">0 km/h</strong></div></div>
+<div class="overlay" id="overlay"><div class="card"><div class="label" id="overlayLabel">Time trial</div><h2 id="overlayTitle">Ready to ride?</h2><p id="overlayText"></p><button class="action" id="action">Start ride</button></div></div></div>
+<div class="progress" aria-hidden="true"><div id="progress"></div></div>
+<div class="touch" aria-label="Touch controls"><div><button data-input="left">← Lean</button><button data-input="right">Lean →</button></div><div><button data-input="brake">Brake</button><button data-input="gas">Throttle</button></div></div>
+<div class="stage-foot"><span id="status" role="status">Ready</span><div><button class="quiet" id="pause" disabled>Pause</button> <button class="quiet" id="restart" disabled>Restart</button></div></div>
+</section>
+<aside class="rail"><h2>Choose a course</h2><div class="courses" id="courses"></div><div class="tips"><h2>Controls</h2><p id="controls">↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward</p><p><b>R</b> restart · <b>P</b> pause</p><p>Line up both wheels with the slope before landing. A crash puts you back at the last checkpoint and adds 3 seconds.</p></div></aside>
+</div>
+</main>
+<footer class="bottom">Best times and ghost rides are saved in this browser.</footer>
+</div>
+<script>
+'use strict';
+
+const tracks = [
+  { name: 'Pine Ridge', level: 'Beginner', description: 'Rolling hills and forgiving landings.', sky: ['#a5bfab', '#ead7a3'], hills: ['#9ba789', '#536b55'], dirt: ['#805138', '#412e27'], trail: '#d7a467', flora: 'pine', seed: 17,
+    height: [0,0,0,12,26,22,-4,-16,0,27,36,10,-19,-17,7,19,5,-10,0,25,46,36,10,-9,5,12,6,0,0] },
+  { name: 'Copper Quarry', level: 'Intermediate', description: 'Steeper faces and quick drops.', sky: ['#dbab8f','#f7d397'], hills: ['#bb846f','#875b51'], dirt: ['#9f533c','#4b292a'], trail: '#efa46c', flora: 'rock', seed: 24,
+    height: [0,0,0,20,52,49,13,-25,-29,-4,32,55,29,-17,-36,-19,14,38,52,22,-16,-15,11,47,72,54,5,-32,-22,4,34,68,46,6,-10,0,0] },
+  { name: 'Snowline Pass', level: 'Advanced', description: 'High crests and technical descents.', sky: ['#8ca8b6','#e4ded0'], hills: ['#a4b2b5','#677e88'], dirt: ['#6b6866','#303941'], trail: '#e7e3d7', flora: 'alpine', seed: 52,
+    height: [0,0,0,26,62,80,57,15,-28,-42,-19,20,59,81,38,-6,-40,-51,-12,25,60,101,117,88,45,-7,-44,-56,-18,20,69,85,42,3,-28,-39,-5,40,70,39,6,0,0] }
+];
+const spacing = 20;
+const startX = 9;
+const wheelRadius = .47;
+const axleHeight = x => ground(x) + wheelRadius / Math.cos(slope(x));
+const step = 1 / 120;
+const sampleRate = 15;
+const penaltyTime = 3;
+const twoPi = Math.PI * 2;
+const el = id => document.getElementById(id);
+const canvas = el('game');
+const ctx = canvas.getContext('2d');
+const keys = new Set();
+const touch = new Map();
+const pointer = { x: 0, gas: 0, brake: 0 };
+const clamp = (number, min, max) => Math.max(min, Math.min(number, max));
+const mix = (a, b, t) => a + (b - a) * t;
+const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const random = seed => {
+  const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+function timeText(seconds) {
+  const centis = Math.floor(seconds * 100 + .00001);
+  return Math.floor(centis / 6000) + ':' + String(Math.floor(centis / 100) % 60).padStart(2, '0') + '.' + String(centis % 100).padStart(2, '0');
+}
+function loadRecords() {
+  try {
+    const records = JSON.parse(localStorage.getItem('dirt-bike-records-v1'));
+    return tracks.map((_, index) => {
+      const item = records?.[index];
+      if (!Number.isFinite(item?.time) || item.time <= 0 || !Array.isArray(item.samples)
+          || item.samples.length !== Math.floor(item.time * sampleRate) + 1
+          || !item.samples.every(sample => sample === null ||
+            (Array.isArray(sample) && sample.length === 3 && sample.every(Number.isFinite)))) return null;
+      return item;
+    });
+  } catch {
+    return tracks.map(() => null);
+  }
+}
+
+const records = loadRecords();
+let index = 0;
+let track = tracks[index];
+let finishX;
+let checkpoints;
+let checkpoint;
+let elapsed;
+let bike;
+let runSamples;
+let state = 'ready';
+let mode = 'keyboard';
+let showGhost = true;
+let sound = null;
+let muted = true;
+let notice = '';
+let noticeUntil = 0;
+let cameraY;
+let width = 960;
+let height = 440;
+let dust = [];
+let nextDust = 0;
+let accumulator = 0;
+let previous = 0;
+let actionHandler;
+
+function ground(x) {
+  const i = clamp(Math.floor(x / spacing), 0, track.height.length - 2);
+  const t = clamp(x / spacing - i, 0, 1);
+  const before = track.height[Math.max(i - 1, 0)];
+  const a = track.height[i];
+  const b = track.height[i + 1];
+  const after = track.height[Math.min(i + 2, track.height.length - 1)];
+  const m = (b - before) / 2;
+  const n = (after - a) / 2;
+  const square = t * t;
+  const cube = square * t;
+  const elevation = (2 * cube - 3 * square + 1) * a + (cube - 2 * square + t) * m +
+    (-2 * cube + 3 * square) * b + (cube - square) * n;
+  return elevation * .74;
+}
+function slope(x) { return Math.atan2(ground(x + 1.25) - ground(x - 1.25), 2.5); }
+function makeBike(x) {
+  return { x, y: axleHeight(x), angle: slope(x), spin: 0, vx: 0, vy: 0, grounded: true };
+}
+function clearInputs() {
+  keys.clear();
+  for (const button of touch.values()) button.classList.remove('pressed');
+  touch.clear();
+  pointer.x = pointer.gas = pointer.brake = 0;
+}
+function say(message) {
+  if (el('status').textContent !== message) el('status').textContent = message;
+}
+function showOverlay(label, title, description, action, callback) {
+  el('overlayLabel').textContent = label;
+  el('overlayTitle').textContent = title;
+  el('overlayText').textContent = description;
+  el('action').textContent = action;
+  el('overlay').hidden = false;
+  actionHandler = callback;
+}
+function refreshButtons() {
+  el('pause').disabled = state !== 'running' && state !== 'paused';
+  el('pause').textContent = state === 'paused' ? 'Resume' : 'Pause';
+  el('restart').disabled = state === 'ready';
+}
+function refreshCourses() {
+  el('courses').querySelectorAll('button').forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === index));
+    button.lastElementChild.textContent = records[i] ? 'Best ' + timeText(records[i].time) : 'No time yet';
+  });
+}
+function selectCourse(i) {
+  index = i;
+  track = tracks[i];
+  finishX = (track.height.length - 1) * spacing - 9;
+  checkpoints = [0.28, 0.55, 0.79].map(fraction =>
+    Math.round(finishX * fraction / spacing) * spacing);
+  resetRun();
+  state = 'ready';
+  el('trackName').textContent = track.name;
+  el('trackDistance').textContent = (finishX - startX) + ' m · ' + track.level;
+  showOverlay('Time trial', 'Ready to ride?', track.description, 'Start ride', startRun);
+  say('Ready');
+  refreshCourses();
+  refreshButtons();
+  updateHud();
+}
+function resetRun() {
+  clearInputs();
+  bike = makeBike(startX);
+  checkpoint = startX;
+  elapsed = 0;
+  cameraY = bike.y;
+  runSamples = [];
+  dust = [];
+  nextDust = 0;
+  notice = '';
+  noticeUntil = 0;
+  accumulator = 0;
+}
+function startRun() {
+  resetRun();
+  resumeRun();
+  saveSample();
+  say('Race in progress');
+  updateHud();
+}
+function resumeRun() {
+  state = 'running';
+  accumulator = 0;
+  el('overlay').hidden = true;
+  if (!muted) setUpSound();
+  if (document.activeElement === el('action')) canvas.focus({ preventScroll: true });
+  refreshButtons();
+  say('Race in progress');
+}
+function pauseRun() {
+  if (state === 'paused') { resumeRun(); return; }
+  if (state !== 'running') return;
+  clearInputs();
+  state = 'paused';
+  showOverlay('Time trial', 'Paused', 'The race clock is stopped.', 'Resume ride', resumeRun);
+  refreshButtons();
+  say('Paused');
+}
+function saveSample() {
+  const number = Math.floor(elapsed * sampleRate);
+  while (runSamples.length < number) runSamples.push(null);
+  if (runSamples.length === number) runSamples.push([bike.x, bike.y, bike.angle].map(n => Number(n.toFixed(3))));
+}
+function finish() {
+  const previousBest = records[index];
+  const record = !previousBest || elapsed < previousBest.time;
+  let stored = true;
+  if (record) {
+    records[index] = { time: elapsed, samples: runSamples };
+    try { localStorage.setItem('dirt-bike-records-v1', JSON.stringify(records)); }
+    catch { stored = false; }
+  }
+  state = 'finished';
+  clearInputs();
+  refreshCourses();
+  refreshButtons();
+  const title = record ? 'Personal best!' : 'Ride complete';
+  showOverlay(track.name, title, timeText(elapsed) + (stored ? '' : ' · Saved for this session'), 'Ride again', startRun);
+  say(title + ' ' + timeText(elapsed));
+}
+function crash() {
+  elapsed += penaltyTime;
+  bike = makeBike(checkpoint);
+  cameraY = bike.y;
+  dust = [];
+  say('Crash · +3 s');
+  notice = 'Crash · +3 s';
+  noticeUntil = elapsed + 2;
+}
+function inputs() {
+  const pressed = (name, ...codes) => codes.some(code => keys.has(code)) ||
+    [...touch.values()].some(button => button.dataset.input === name);
+  return {
+    gas: pressed('gas', 'ArrowUp', 'KeyW') ? 1 : pointer.gas,
+    brake: pressed('brake', 'ArrowDown', 'KeyS') ? 1 : pointer.brake,
+    lean: clamp(Number(pressed('left', 'ArrowLeft', 'KeyA')) -
+      Number(pressed('right', 'ArrowRight', 'KeyD')) + pointer.x, -1, 1)
+  };
+}
+function ride(dt) {
+  const control = inputs();
+  elapsed += dt;
+  const wasGrounded = bike.grounded;
+  const oldSlope = slope(bike.x);
+  const drive = wasGrounded ? (20 * control.gas - 27 * control.brake - 12 * Math.sin(oldSlope)) : 2.2 * control.gas;
+  bike.vx = clamp(bike.vx + (drive - (wasGrounded ? 1.6 : .2) - bike.vx * .22) * dt, 0, 27);
+  bike.x += bike.vx * dt;
+  const pitch = slope(bike.x);
+  const floor = axleHeight(bike.x);
+  const groundSpeed = bike.vx * Math.tan(pitch);
+  if (wasGrounded) bike.vy = bike.vx * Math.tan(oldSlope);
+  const gravity = 31;
+  const nextY = bike.y + bike.vy * dt - .5 * gravity * dt * dt;
+  const clearance = wasGrounded ? .0013 : 0;
+  if (nextY > floor + clearance) {
+    bike.y = nextY;
+    bike.vy -= gravity * dt;
+    bike.grounded = false;
+    const airTarget = Math.atan2(bike.vy, Math.max(5, bike.vx)) * .85;
+    bike.spin += (control.lean * 6.4 + angleDiff(airTarget, bike.angle) * 7.2 - bike.spin * 3.6) * dt;
+    bike.angle += bike.spin * dt;
+  } else {
+    const mismatch = Math.abs(angleDiff(bike.angle, pitch));
+    if ((!wasGrounded && mismatch > (index === 0 ? 1.08 : 1.28) && bike.vy - groundSpeed < -3) ||
+        (wasGrounded && mismatch > 1.49 && bike.vx > 3)) {
+      crash();
+      saveSample();
+      return;
+    }
+    bike.y = floor;
+    bike.vy = groundSpeed;
+    bike.grounded = true;
+    bike.angle += angleDiff(pitch + control.lean * (bike.vx > 3 ? .65 : .27), bike.angle) * Math.min(1, 12 * dt);
+    bike.spin = clamp(bike.vx * (pitch - oldSlope) / Math.max(bike.vx * dt, .1), -2, 2);
+    if (bike.vx > 5 && elapsed >= nextDust) {
+      nextDust = elapsed + .035;
+      dust.push({ x: bike.x - 1.1, y: bike.y - .3, life: .38, seed: random(elapsed) });
+    }
+  }
+  for (const mote of dust) { mote.life -= dt; mote.x -= 4 * dt; mote.y += 1.6 * dt; }
+  dust = dust.filter(mote => mote.life > 0);
+  const nextCheckpoint = checkpoints.find(position => position > checkpoint);
+  if (bike.x >= nextCheckpoint && bike.grounded) {
+    checkpoint = nextCheckpoint;
+    notice = 'Checkpoint reached';
+    noticeUntil = elapsed + 1.8;
+    say(notice);
+  }
+  if (notice && elapsed >= noticeUntil) { notice = ''; say('Race in progress'); }
+  saveSample();
+  if (bike.x >= finishX) finish();
+}
+
+function circle(x, y, radius, fill, border, lineWidth = 1) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, twoPi);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (border) { ctx.lineWidth = lineWidth; ctx.strokeStyle = border; ctx.stroke(); }
+}
+function path(points, fill, stroke, lineWidth = 1) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.lineWidth = lineWidth; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+function line(points, color, thickness) { path(points, null, color, thickness); }
+function landscape(cameraX) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  track.sky.forEach((color, i) => sky.addColorStop(i, color));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+  circle(width * .76, height * .235, height * .083, '#ffeac497');
+  circle(width * .76, height * .235, height * .066, '#fff1cec9');
+  for (let i = 0; i < 5; i++) {
+    const x = (random(i + 132) * width - cameraX * .8 + width) % width;
+    const y = height * (.12 + random(i + 7) * .19);
+    ctx.fillStyle = '#ffefd34d';
+    ctx.fillRect(x - 34, y, 68, 2);
+    ctx.fillRect(x - 62, y + 5, 123, 1);
+  }
+  track.hills.forEach((color, layer) => {
+    const points = [[0, height]];
+    const offset = cameraX * (layer ? 4 : 1.8);
+    for (let x = 0; x < width + 7; x += 7) {
+      const phase = x + offset;
+      const ridge = Math.sin(phase * .009 + layer) * .07 + Math.sin(phase * .021 + 3) * .026;
+      const y = height * (.47 + layer * .135 + ridge) +
+        clamp((cameraY - 1) * (layer ? .9 : .4), -height * .15, height * .19);
+      points.push([x, y]);
+    }
+    points.push([width, height]);
+    path(points, color);
+  });
+}
+function drawFlora(cameraX, px, py, zoom) {
+  const interval = track.flora === 'rock' ? 4.4 : 5.2;
+  const from = Math.floor(cameraX / interval);
+  const to = from + Math.ceil(width / zoom / interval) + 2;
+  for (let i = from; i <= to; i++) {
+    const seed = i + track.seed;
+    const x = (i + random(seed)) * interval;
+    if (Math.abs(x - startX) < 5 || Math.abs(x - finishX) < 4) continue;
+    const a = px(x);
+    const b = py(ground(x)) + 1;
+    const size = (1.55 + random(seed + 8) * 3.8) * zoom;
+    if (track.flora === 'rock') {
+      path([[a-size*.5,b],[a-size*.37,b-size*.33],[a+size*.12,b-size*.59],[a+size*.4,b-size*.44],[a+size*.63,b]], '#87554a');
+      path([[a-size*.37,b-size*.33],[a+size*.12,b-size*.59],[a+size*.4,b-size*.44],[a+size*.17,b-size*.33]], '#d19a76');
+      continue;
+    }
+    const color = track.flora === 'alpine' ? '#405763' : '#3e5a47';
+    ctx.fillStyle = '#494d36';
+    ctx.fillRect(a - 1, b - size * .32, 2, size * .32);
+    for (let layer = 0; layer < 3; layer++) {
+      const y = b - size + layer * size * .2;
+      const spread = size * (.18 + layer * .06);
+      path([[a,y],[a-spread,y+size*.43],[a+spread,y+size*.43]], color);
+      if (track.flora === 'alpine') {
+        path([[a,y],[a-spread*.59,y+size*.27],[a+spread*.12,y+size*.23],[a+spread*.58,y+size*.29]], '#e3e6d9');
+      }
+    }
+  }
+}
+function surface(px, py, zoom, cameraX) {
+  const ridge = [];
+  for (let x = 0; x <= width + 4; x += 4) ridge.push([x, py(ground(cameraX + x / zoom))]);
+  const fill = ctx.createLinearGradient(0, 0, 0, height);
+  fill.addColorStop(0, track.dirt[0]);
+  fill.addColorStop(1, track.dirt[1]);
+  path([...ridge, [width + 4, height + 1], [0, height + 1]], fill);
+  line(ridge.map(([x,y]) => [x,y+5]), '#201d1960', 7);
+  line(ridge, track.trail, Math.max(2, zoom * .19));
+  const spacing = 1.49;
+  const from = Math.floor(cameraX / spacing);
+  const to = from + Math.ceil(width / zoom / spacing) + 1;
+  for (let i = from; i <= to; i++) {
+    const seed = i + track.seed;
+    const x = (i + random(seed)) * spacing;
+    const y = ground(x);
+    for (let layer = 1; layer <= 3; layer++) {
+      const a = px(x);
+      const b = py(y) + (layer * 1.2 + random(seed + layer) * 1.1) * zoom;
+      line([[a,b],[a + (.13 + random(seed - layer) * .53) * zoom,b - 1]],
+        layer % 2 ? '#edd3aa40' : '#201a1570', Math.max(1, zoom * .07));
+    }
+  }
+}
+function courseSigns(px, py, zoom) {
+  for (const mark of [startX + 3, ...checkpoints, finishX]) {
+    const x = px(mark);
+    if (x < -40 || x > width + 40) continue;
+    const y = py(ground(mark));
+    const size = 2.65 * zoom;
+    const end = mark === finishX;
+    const start = mark === startX + 3;
+    const colour = end || start ? '#f8f0d2' : '#e1f481';
+    line([[x,y],[x,y-size]], '#251f1a', 3);
+    ctx.fillStyle = colour;
+    ctx.fillRect(x, y-size, size * .84, size * .48);
+    if (end) {
+      ctx.fillStyle = '#262822';
+      for (let row = 0; row < 2; row++) {
+        for (let col = row % 2; col < 4; col += 2) ctx.fillRect(x + col * size * .21, y-size + row * size * .24, size * .21, size * .24);
+      }
+    } else {
+      ctx.fillStyle = '#24271b';
+      ctx.font = 'bold ' + Math.max(6, size * .188) + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(start ? 'GO' : 'CP' + (checkpoints.indexOf(mark) + 1), x + size * .41, y-size * .68);
+    }
+  }
+}
+function drawBike(x, y, angle, zoom, ghost, distance) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-angle);
+  ctx.scale(zoom, zoom);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const accent = ghost ? '#8ff4ff' : '#ebf57b';
+  const light = ghost ? '#a0ebef' : '#f7edd1';
+  const shadow = ghost ? '#213f42' : '#242623';
+  if (ghost) ctx.globalAlpha = .53;
+  const wheelTurn = distance / wheelRadius;
+  for (const wheel of [-1.1, 1.1]) {
+    circle(wheel, 0, wheelRadius, shadow);
+    circle(wheel, 0, .335, '#55574b', light, .058);
+    const turn = wheelTurn;
+    for (let i = 0; i < 4; i++) {
+      const angle = i * Math.PI / 2 + turn;
+      line([[wheel,0],[wheel+Math.cos(angle)*.29,Math.sin(angle)*.29]], light, .034);
+    }
+    circle(wheel, 0, .095, light);
+  }
+  line([[-1.1,0],[-.22,-.66],[.43,-.51],[.04,-.06],[-1.1,0]], shadow, .25);
+  line([[-1.1,0],[-.22,-.66],[.43,-.51],[.04,-.06],[-1.1,0]], accent, .12);
+  line([[1.1,0],[.61,-.83],[.68,-1.01],[.44,-1.04]], light, .13);
+  circle(.03,-.29,.22,shadow,light,.052);
+  path([[-1.18,-.49],[-.85,-.73],[.02,-.73],[.64,-.91],[.56,-.58],[.14,-.48],[-.4,-.55]], accent, shadow, .06);
+  line([[.61,-.58],[1.03,-.65],[1.38,-.49]], accent, .13);
+  line([[-.69,-.73],[-.16,-.72]], shadow, .13);
+  line([[-.42,-.85],[.04,-.63],[-.27,-.27],[.05,-.28]], shadow, .22);
+  line([[-.42,-.85],[-.47,-1.22],[-.17,-1.58]], shadow, .37);
+  line([[-.42,-.88],[-.47,-1.21],[-.17,-1.58]], accent, .23);
+  line([[-.18,-1.51],[.19,-1.26],[.56,-1.02]], shadow, .17);
+  line([[-.18,-1.51],[.19,-1.26],[.52,-1.05]], light, .09);
+  circle(-.08,-1.8,.261, light, shadow, .075);
+  line([[-.062,-1.84],[.19,-1.79],[.22,-1.71]], shadow, .1);
+  ctx.restore();
+}
+function ghostAt(time) {
+  const frames = records[index]?.samples;
+  const position = time * sampleRate;
+  const frame = frames?.[Math.floor(position)];
+  if (!frame || time >= records[index].time) return null;
+  const next = frames[Math.floor(position) + 1];
+  if (!next || Math.abs(frame[0] - next[0]) > 3) return frame;
+  const t = position % 1;
+  return [mix(frame[0], next[0], t), mix(frame[1], next[1], t), frame[2] + angleDiff(next[2], frame[2]) * t];
+}
+function draw() {
+  const zoom = Math.min(height / 25, width / 29);
+  const cameraX = bike.x - width * .26 / zoom;
+  const px = x => (x - cameraX) * zoom;
+  const py = y => height * .68 - (y - cameraY) * zoom;
+  landscape(cameraX);
+  drawFlora(cameraX, px, py, zoom);
+  surface(px, py, zoom, cameraX);
+  courseSigns(px, py, zoom);
+  for (const mote of dust) {
+    ctx.globalAlpha = mote.life * 1.04;
+    circle(px(mote.x), py(mote.y), (.14 + mote.seed * .16) * zoom, track.trail);
+  }
+  ctx.globalAlpha = 1;
+  const ghost = showGhost && state === 'running' ? ghostAt(elapsed) : null;
+  if (ghost) drawBike(px(ghost[0]), py(ghost[1]), ghost[2], zoom, true, ghost[0]);
+  drawBike(px(bike.x), py(bike.y), bike.angle, zoom, false, bike.x);
+  if (mode === 'mouse' && state === 'running') {
+    const centreX = width * .5;
+    const centreY = height * .66;
+    const rangeX = width * .34;
+    const rangeY = height * .23;
+    line([[centreX-10,centreY],[centreX+10,centreY]], '#fff8d68c', 1);
+    line([[centreX,centreY-10],[centreX,centreY+10]], '#fff8d68c', 1);
+    circle(centreX-pointer.x*rangeX, centreY+(pointer.brake-pointer.gas)*rangeY, 7, null, '#fff8d6', 1.5);
+  }
+}
+function resize() {
+  const bounds = canvas.getBoundingClientRect();
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  width = bounds.width;
+  height = bounds.height;
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+function updateHud() {
+  el('time').textContent = timeText(elapsed);
+  el('best').textContent = records[index] ? timeText(records[index].time) : '—';
+  el('speed').textContent = Math.round(bike.vx * 3.6) + ' km/h';
+  el('progress').style.width = (100 * clamp((bike.x - startX) / (finishX - startX), 0, 1)) + '%';
+}
+function setUpSound() {
+  try {
+    if (!sound) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const audio = new AudioContext();
+      const engine = audio.createOscillator();
+      const volume = audio.createGain();
+      const filter = audio.createBiquadFilter();
+      filter.frequency.value = 240;
+      engine.type = 'sawtooth';
+      volume.gain.value = 0;
+      engine.connect(filter).connect(volume).connect(audio.destination);
+      engine.start();
+      sound = { audio, engine, volume, filter };
+    }
+    if (sound.audio.state === 'suspended') sound.audio.resume().catch(() => {});
+  } catch { muted = true; refreshSound(); }
+}
+function refreshSound() {
+  el('sound').setAttribute('aria-pressed', String(!muted));
+  el('sound').textContent = muted ? 'Sound off' : 'Sound on';
+}
+function updateSound() {
+  if (!sound) return;
+  const now = sound.audio.currentTime;
+  const running = !muted && state === 'running';
+  const gas = running ? inputs().gas : 0;
+  sound.engine.frequency.setTargetAtTime(27 + bike.vx * 2.4 + gas * 22, now, .08);
+  sound.filter.frequency.setTargetAtTime(100 + gas * 175, now, .11);
+  sound.volume.gain.setTargetAtTime(running ? .019 + gas * .024 : 0, now, .065);
+}
+function frame(timestamp) {
+  const delta = clamp((timestamp - previous) / 1000, 0, .08);
+  previous = timestamp;
+  if (state === 'running') {
+    accumulator += delta;
+    while (accumulator >= step && state === 'running') {
+      accumulator -= step;
+      ride(step);
+    }
+    const target = bike.y + clamp((ground(bike.x + 9) + wheelRadius - bike.y) * .32, -4, 4);
+    cameraY = mix(cameraY, target, 1 - Math.exp(-8 * delta));
+    updateHud();
+  } else if (state === 'finished') {
+    updateHud();
+  }
+  draw();
+  updateSound();
+  requestAnimationFrame(frame);
+}
+
+const driveKeys = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD']);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (driveKeys.has(event.code) && state === 'running') {
+    event.preventDefault();
+    keys.add(event.code);
+  }
+  if (event.repeat) return;
+  if (event.code === 'KeyR' && state !== 'ready') startRun();
+  if (event.code === 'KeyP' || (event.code === 'Escape' && state === 'running')) pauseRun();
+});
+document.addEventListener('keyup', event => keys.delete(event.code));
+window.addEventListener('blur', () => { if (state === 'running') pauseRun(); else clearInputs(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'running') pauseRun();
+});
+canvas.tabIndex = -1;
+canvas.addEventListener('pointermove', event => {
+  if (mode !== 'mouse' || state !== 'running' || event.pointerType === 'touch') return;
+  const bounds = canvas.getBoundingClientRect();
+  pointer.x = clamp((bounds.width * .5 - event.clientX + bounds.left) / (bounds.width * .34), -1, 1);
+  const vertical = clamp((bounds.height * .66 - event.clientY + bounds.top) / (bounds.height * .23), -1, 1);
+  pointer.gas = Math.max(0, vertical);
+  pointer.brake = Math.max(0, -vertical);
+});
+canvas.addEventListener('pointerleave', () => { pointer.x = pointer.gas = pointer.brake = 0; });
+document.querySelectorAll('.touch button').forEach(button => {
+  button.addEventListener('pointerdown', event => {
+    if (state !== 'running') return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    touch.set(event.pointerId, button);
+    button.classList.add('pressed');
+  });
+  const release = event => {
+    touch.delete(event.pointerId);
+    if (![...touch.values()].includes(button)) button.classList.remove('pressed');
+  };
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type => button.addEventListener(type, release));
+});
+el('mode').addEventListener('click', () => {
+  mode = mode === 'mouse' ? 'keyboard' : 'mouse';
+  clearInputs();
+  el('mode').textContent = mode === 'mouse' ? 'Control: Mouse' : 'Control: Keyboard';
+  el('controls').innerHTML = mode === 'mouse' ?
+    'Move up from the crosshair to throttle and down to brake.<br>Move left to lean back and right to lean forward.' :
+    '↑ / W throttle · ↓ / S brake<br>← / A lean back · → / D lean forward';
+});
+el('ghost').addEventListener('click', () => {
+  showGhost = !showGhost;
+  el('ghost').setAttribute('aria-pressed', String(showGhost));
+  el('ghost').textContent = showGhost ? 'Ghost on' : 'Ghost off';
+});
+el('sound').addEventListener('click', () => {
+  muted = !muted;
+  if (!muted) setUpSound();
+  refreshSound();
+});
+el('action').addEventListener('click', () => actionHandler());
+el('pause').addEventListener('click', pauseRun);
+el('restart').addEventListener('click', startRun);
+tracks.forEach((course, i) => {
+  const button = document.createElement('button');
+  button.className = 'course';
+  button.innerHTML = '<small>' + course.level + '</small><strong>' + course.name + '</strong><small></small>';
+  button.addEventListener('click', () => { if (i !== index) selectCourse(i); });
+  el('courses').append(button);
+});
+selectCourse(0);
+resize();
+new ResizeObserver(resize).observe(canvas);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
